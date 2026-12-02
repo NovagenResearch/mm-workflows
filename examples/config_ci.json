@@ -10,7 +10,11 @@
         "vs_demo_2_weekly",
         "vs_demo_3_weekly",
         "vs_demo_4_weekly",
-        "docking_rescoring_weekly"
+        "docking_rescoring_weekly",
+        "stability",
+        "docking_stability",
+        "nmr",
+        "tutorial"
     ],
     // Library workflows: each needs an input or an edge (!*) that only a parent workflow
     // supplies, so none of them runs on its own. The cwl_subinterpreter_* workflows compile
