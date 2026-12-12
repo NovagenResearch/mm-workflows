@@ -46,7 +46,7 @@ steps:
           terms: [Potential]
         output_xvg_path: !ii energy_min_cg.xvg
 ```
-The subworkflow [`examples/gromacs/cg.wic`](https://github.com/PolusAI/mm-workflows/blob/main/examples/gromacs/cg.wic) in `mm-workflows` is shown above, and the GraphViz diagram of the root workflow [`examples/gromacs/tutorial.wic`](https://github.com/PolusAI/mm-workflows/blob/main/examples/gromacs/tutorial.wic) in `mm-workflows` is shown below.
+The excerpt above uses the legacy syntax. The tutorial now calls the native [conjugate-gradient subworkflow](wic/gromacs/cg.wic). The diagram below shows the [full tutorial](examples/gromacs/tutorial.wic).
 
 ![Workflow](examples/gromacs/tutorial.wic.gv.png)
 

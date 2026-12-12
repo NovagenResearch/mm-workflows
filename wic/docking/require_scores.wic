@@ -1,0 +1,15 @@
+workflow: require_scores
+inputs:
+  item: Opt(List(Float))
+steps:
+  require:
+    match:
+      on: !* item
+      cases:
+        Some:
+          value: !* item
+        'Null':
+          run: missing_scores.wic
+    out: !& result
+outputs:
+  value: !* result.value

@@ -1,0 +1,13 @@
+# Source: mm-workflows/cwl_adapters/fix_pdb_atom_column.cwl
+tool: fix_pdb_atom_column
+container: ndonyapour/fix_pdb_atom_column
+needs:
+  network: true
+inputs:
+  input_structure_path: File(chem/pdb) # EDAM: edam:format_1476
+  input_helper_structure_path: File(chem/pdb) # EDAM: edam:format_1476
+  output_pdb_path: String = "system.pdb" # EDAM: edam:format_1476
+outputs:
+  output_pdb_path: File(chem/pdb) = glob("{output_pdb_path}") # EDAM: edam:format_1476
+stdout: '{output_pdb_path}'
+command: python3 /fix_pdb_atom_column.py {input_structure_path} {input_helper_structure_path} {output_pdb_path}

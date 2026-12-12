@@ -1,0 +1,20 @@
+# Source: mm-workflows/cwl_adapters/acpype.cwl
+tool: acpype
+container: acpype/acpype
+needs:
+  network: true
+inputs:
+  input_path: File # EDAM: edam:format_1476, edam:format_3815, edam:format_3816
+  output_gro_path: String = "system.gro" # EDAM: edam:format_2033
+  output_itp_path: String = "system.itp" # EDAM: edam:format_3883
+  output_top_path: String = "system.top" # EDAM: edam:format_3880
+  base_name: String = "ligand" # EDAM: edam:format_2330
+  charge_method: String = "bcc" # EDAM: edam:format_2330
+  net_charge: Opt(Int) # EDAM: edam:format_2330
+  output_pdb_path: String = "system.pdb" # EDAM: edam:format_1476
+outputs:
+  output_gro_path: File(edam/format_2033) = glob("*/{base_name}_GMX.gro") # EDAM: edam:format_2033
+  output_itp_path: File(edam/format_3883) = glob("*/{base_name}_GMX.itp") # EDAM: edam:format_3883
+  output_top_path: File(edam/format_3880) = glob("*/{base_name}_GMX.top") # EDAM: edam:format_3880
+  output_pdb_path: File(chem/pdb) = glob("*/{base_name}_NEW.pdb") # EDAM: edam:format_1476
+command: 'acpype --input {input_path} --basename {base_name} --charge_method {charge_method} {net_charge: --net_charge {net_charge}}'

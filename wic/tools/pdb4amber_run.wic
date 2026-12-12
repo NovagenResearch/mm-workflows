@@ -1,0 +1,12 @@
+# Source: biobb_adapters/biobb_adapters/cwl/biobb_amber/pdb4amber_run.cwl
+tool: pdb4amber_run
+container: quay.io/biocontainers/biobb_amber:4.1.0--pyhdfd78af_0
+needs:
+  network: true
+inputs:
+  input_pdb_path: File(chem/pdb) # EDAM: edam:format_1476
+  output_pdb_path: String = "system.pdb" # EDAM: edam:format_1476
+  config: Opt(String)
+outputs:
+  output_pdb_path: File(chem/pdb) = glob("{output_pdb_path}") # EDAM: edam:format_1476
+command: 'pdb4amber_run {config: --config {config}} --input_pdb_path {input_pdb_path} --output_pdb_path {output_pdb_path}'

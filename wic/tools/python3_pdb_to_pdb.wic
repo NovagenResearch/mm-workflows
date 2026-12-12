@@ -1,0 +1,12 @@
+# Source: mm-workflows/cwl_adapters/python3_pdb_to_pdb.cwl
+tool: python3_pdb_to_pdb
+container: jakefennick/remove_terminal_residue_name_prefixes
+needs:
+  network: true
+inputs:
+  script: String
+  input_pdb_path: File(chem/pdb) # EDAM: edam:format_1476
+  output_pdb_path: String = "system.pdb" # EDAM: edam:format_1476
+outputs:
+  output_pdb_path: File(chem/pdb) = glob("{output_pdb_path}") # EDAM: edam:format_1476
+command: python3 {script} {input_pdb_path} {output_pdb_path}

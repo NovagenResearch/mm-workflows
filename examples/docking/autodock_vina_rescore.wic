@@ -1,93 +1,77 @@
+workflow: autodock_vina_rescore
+title: "Re-score Refined\nDocking Poses"
 inputs:
-  input_pdb_path:
-    type: File
-    format: edam:format_1476
-  input_ligand_pdb_path:
-    type: File
-    format: edam:format_1476
-
+  input_pdb_path: File(chem/pdb) # EDAM: edam:format_1476
+  input_ligand_pdb_path: File(chem/pdb) # EDAM: edam:format_1476
 steps:
-- id: atomselect
-  in:
-    script: !ii ../scripts/atomselect.py
-    selection_string: !ii protein # Extract the protein from the last timestep
-    input_pdb_path: input_pdb_path # !* prod.pdb
-# Assign partial charges (protein)
-# NOTE: Although we only start off with one protein, the final coordinates
-# after doing MD with different ligands will be different; hence scatter
-- id: convert_mol2
-- id: convert_pdbqt
-  in:
-    arg1: !ii -xr # Receptor needs to be rigid
-  out:
-  - output_pdb_path: !& protein_prod.pdbqt
-- id: atomselect
-  in:
-    script: !ii ../scripts/atomselect.py
-    selection_string: !ii resname MOL # Extract the ligand from the last timestep
-    input_pdb_path: input_pdb_path # !* prod.pdb
-  # out:
-  # - output_pdb_path: !& ligand_temp.pdbqt
-
-# It utilizes a helper PDB file to overwrite the atom element
-# types (last column) of the input PDB file
-# Input pdb file
-# ATOM   4653  C26 MOL A 286      44.880  26.370  42.560  1.00  0.00           C
-# ATOM   4654  BR  MOL A 286      48.190  27.540  40.260  1.00  0.00           B
-# Input helepr pdb file
-# ATOM     52  C26 MOL Z   1     -18.069 -34.542  22.368  1.00  0.00           C
-# ATOM     53   BR MOL Z   1     -14.786 -32.819  20.524  1.00  0.00          BR
-- id: fix_pdb_atom_column
-  in:
-    input_helper_structure_path: input_ligand_pdb_path
-# Assign partial charges (ligand)
-- id: convert_mol2
-- id: convert_pdbqt
-  out:
-  - output_pdb_path: !& ligand_prod.pdbqt
-- id: autodock_vina_rescore
-  in:
-    input_ligand_pdbqt_path: !* ligand_prod.pdbqt
-    input_receptor_pdbqt_path: !* protein_prod.pdbqt
-    score_only: !ii True
-    #local_only: !ii True
-  out:
-  - output_log_path: !& vina_rescore.log
-  - docking_score: !& docking_rescores
-
-wic:
-  graphviz:
-    label: Re-score Refined\nDocking Poses
-  steps:
-    (1, atomselect):
-      wic:
-        graphviz:
-          label: Select Protein\nfrom last timestep
-    (2, convert_mol2):
-      wic:
-        graphviz:
-          label: Assign Partial\nCharges
-    (3, convert_pdbqt):
-      wic:
-        graphviz:
-          label: Convert to\npdbqt format
-    (4, atomselect):
-      wic:
-        graphviz:
-          label: Select Ligand\nfrom last timestep
-    (5, fix_pdb_atom_column):
-      wic:
-        graphviz:
-          label: Correct atom\nelement types
-    (6, convert_mol2):
-      wic:
-        graphviz:
-          label: Assign Partial\nCharges
-    (7, convert_pdbqt):
-      wic:
-        graphviz:
-          label: Convert to\npdbqt format
-    (8, autodock_vina_rescore):
-      wic:
-        graphviz:
-          label: Re-score Refined\nDocking Poses
+  select_protein:
+    run: ../../wic/tools/atomselect.wic
+    title: "Select Protein\nfrom last timestep"
+    in:
+      script: ../scripts/atomselect.py
+      selection_string: protein
+      input_pdb_path: !* input_pdb_path
+    out: !& select_protein
+  convert_mol2:
+    run: ../../wic/tools/convert_mol2.wic
+    title: "Assign Partial\nCharges"
+    in:
+      input_path: !* select_protein.output_pdb_path
+    out: !& convert_mol2
+  convert_pdbqt:
+    run: ../../wic/tools/convert_pdbqt.wic
+    title: "Convert to\npdbqt format"
+    in:
+      input_path: !* convert_mol2.output_mol2_path
+      arg1: -xr
+    out: !& convert_pdbqt
+  select_ligand:
+    run: ../../wic/tools/atomselect.wic
+    title: "Select Ligand\nfrom last timestep"
+    in:
+      script: ../scripts/atomselect.py
+      selection_string: resname MOL
+      input_pdb_path: !* input_pdb_path
+    out: !& select_ligand
+  fix_pdb_atom_column:
+    run: ../../wic/tools/fix_pdb_atom_column.wic
+    title: "Correct atom\nelement types"
+    in:
+      input_structure_path: !* select_ligand.output_pdb_path
+      input_helper_structure_path: !* input_ligand_pdb_path
+    out: !& fix_pdb_atom_column
+  convert_mol2_2:
+    run: ../../wic/tools/convert_mol2.wic
+    title: "Assign Partial\nCharges"
+    in:
+      input_path: !* fix_pdb_atom_column.output_pdb_path
+    out: !& convert_mol2_2
+  convert_pdbqt_2:
+    run: ../../wic/tools/convert_pdbqt.wic
+    title: "Convert to\npdbqt format"
+    in:
+      input_path: !* convert_mol2_2.output_mol2_path
+    out: !& convert_pdbqt_2
+  autodock_vina_rescore:
+    run: ../../cwl_adapters/autodock_vina_rescore.cwl
+    title: "Re-score Refined\nDocking Poses"
+    in:
+      input_ligand_pdbqt_path: !* convert_pdbqt_2.output_pdb_path
+      input_receptor_pdbqt_path: !* convert_pdbqt.output_pdb_path
+      local_only: null
+      score_only: true
+      output_ligand_pdbqt_path: null
+    out: !& autodock_vina_rescore
+outputs:
+  pdb: !* select_protein.output_pdb_path
+  mol2: !* convert_mol2.output_mol2_path
+  stderr: !* convert_mol2.stderr
+  convert_pdbqt_pdb: !* convert_pdbqt.output_pdb_path
+  select_ligand_pdb: !* select_ligand.output_pdb_path
+  fix_pdb_atom_column_pdb: !* fix_pdb_atom_column.output_pdb_path
+  convert_mol2_2_mol2: !* convert_mol2_2.output_mol2_path
+  convert_mol2_2_stderr: !* convert_mol2_2.stderr
+  convert_pdbqt_2_pdb: !* convert_pdbqt_2.output_pdb_path
+  ligand_pdbqt: !* autodock_vina_rescore.output_ligand_pdbqt_path
+  log: !* autodock_vina_rescore.output_log_path
+  docking_score: !* autodock_vina_rescore.docking_score

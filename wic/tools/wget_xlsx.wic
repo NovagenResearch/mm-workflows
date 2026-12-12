@@ -1,0 +1,10 @@
+# Source: sophios/cwl_adapters/wget_xlsx.cwl
+tool: wget_xlsx
+needs:
+  network: true
+inputs:
+  url: String
+  output_xlsx_path: String = "system.xlsx" # EDAM: edam:format_2330
+outputs:
+  output_xlsx_path: File(edam/format_3620) = glob("{output_xlsx_path}") # EDAM: edam:format_3620
+command: wget {url} -O {output_xlsx_path}

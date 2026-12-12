@@ -1,0 +1,12 @@
+# Source: mm-workflows/cwl_adapters/python3_mol2_to_mol2.cwl
+tool: python3_mol2_to_mol2
+container: jakefennick/rename_residues_mol
+needs:
+  network: true
+inputs:
+  script: String
+  input_mol2_path: File(chem/mol2) # EDAM: edam:format_3816
+  output_mol2_path: String = "system.mol2" # EDAM: edam:format_3816
+outputs:
+  output_mol2_path: File(chem/mol2) = glob("{output_mol2_path}") # EDAM: edam:format_3816
+command: python3 {script} {input_mol2_path} {output_mol2_path}

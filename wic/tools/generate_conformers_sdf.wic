@@ -1,0 +1,12 @@
+# Source: mm-workflows/cwl_adapters/generate_conformers_sdf.cwl
+tool: generate_conformers_sdf
+container: quay.io/biocontainers/biobb_chemistry:4.0.0--pyhdfd78af_1
+needs:
+  network: true
+inputs:
+  input_path: File # EDAM: edam:format_1637, edam:format_1476, edam:format_1929, edam:format_2033, edam:format_3878, edam:format_2030, edam:format_1477, edam:format_3815, edam:format_3816, edam:format_3603, edam:format_3814, edam:format_1196, edam:format_2332, edam:format_3875
+  output_sdf_path: String = "system.sdf" # EDAM: edam:format_3814
+outputs:
+  output_sdf_path: File(chem/sdf) = glob("{output_sdf_path}") # EDAM: edam:format_3814
+stdout: '{output_sdf_path}'
+command: obgen {input_path}

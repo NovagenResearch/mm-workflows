@@ -1,15 +1,134 @@
+workflow: vs_demo_4_weekly
 steps:
-  vs_demo_4.wic:
-
-wic:
-  steps:
-    (1, vs_demo_4.wic):
-      wic:
-        steps:
-          (1, download_binding_complexes):
-            in:
-              max_row: !ii 4 # Override default 1
-          (9, autodock_vina_filter):
-            in:
-              max_num_poses_per_ligand: !ii 2 # Override default 1
-              max_num_poses_total: !ii 4 # Override default 1
+  vs_demo_4:
+    run: vs_demo_4.wic
+    title: Virtual Screening Demo
+    out: !& vs_demo_4
+    in:
+      max_row: 4
+      max_num_poses_per_ligand: 2
+      max_num_poses_total: 4
+outputs:
+  txt: !* vs_demo_4.txt
+  pdb_paths: !* vs_demo_4.pdb_paths
+  sdf_paths: !* vs_demo_4.sdf_paths
+  experimental_dGs: !* vs_demo_4.experimental_dGs
+  pdb_ids: !* vs_demo_4.pdb_ids
+  config_string: !* vs_demo_4.config_string
+  rcsb_protein_pdb: !* vs_demo_4.rcsb_protein_pdb
+  pdbbind_pdbfixer_pdb: !* vs_demo_4.pdbbind_pdbfixer_pdb
+  protein_pdb: !* vs_demo_4.protein_pdb
+  prepared_ligand_mol2: !* vs_demo_4.prepared_ligand_mol2
+  prepared_ligand_stderr: !* vs_demo_4.prepared_ligand_stderr
+  prepared_ligand_pdbqt: !* vs_demo_4.prepared_ligand_pdbqt
+  prepared_receptor_mol2: !* vs_demo_4.prepared_receptor_mol2
+  prepared_receptor_stderr: !* vs_demo_4.prepared_receptor_stderr
+  prepared_receptor_pdbqt: !* vs_demo_4.prepared_receptor_pdbqt
+  ligand_pdbqt: !* vs_demo_4.ligand_pdbqt
+  log: !* vs_demo_4.log
+  docking_score: !* vs_demo_4.docking_score
+  pdbqt: !* vs_demo_4.pdbqt
+  autodock_vina_filter_ligand_pdbqt: !* vs_demo_4.autodock_vina_filter_ligand_pdbqt
+  receptor_pdbqt: !* vs_demo_4.receptor_pdbqt
+  docking_scores: !* vs_demo_4.docking_scores
+  experimental_binding_data: !* vs_demo_4.experimental_binding_data
+  autodock_vina_filter_experimental_dGs: !* vs_demo_4.autodock_vina_filter_experimental_dGs
+  setup_pdb_pdb: !* vs_demo_4.setup_pdb_pdb
+  box: !* vs_demo_4.box
+  protein_pdbfixer_pdb: !* vs_demo_4.protein_pdbfixer_pdb
+  protein_fix_amides_pdb: !* vs_demo_4.protein_fix_amides_pdb
+  receptor_pdb4amber_pdb: !* vs_demo_4.receptor_pdb4amber_pdb
+  receptor_hydrogens_terminal_pdb: !* vs_demo_4.receptor_hydrogens_terminal_pdb
+  receptor_hydrogens_pdb: !* vs_demo_4.receptor_hydrogens_pdb
+  receptor_rigid_pdbqt: !* vs_demo_4.receptor_rigid_pdbqt
+  config_tag_box: !* vs_demo_4.config_tag_box
+  config_tag_pdb2gmx: !* vs_demo_4.config_tag_pdb2gmx
+  receptor_gro: !* vs_demo_4.receptor_gro
+  receptor_zip: !* vs_demo_4.receptor_zip
+  receptor_xyz: !* vs_demo_4.receptor_xyz
+  gen_topol_params_mol2: !* vs_demo_4.gen_topol_params_mol2
+  gen_topol_params_stderr: !* vs_demo_4.gen_topol_params_stderr
+  python3_mol2_to_mol2_mol2: !* vs_demo_4.python3_mol2_to_mol2_mol2
+  gro: !* vs_demo_4.gro
+  itp: !* vs_demo_4.itp
+  top: !* vs_demo_4.top
+  gen_topol_params_pdb: !* vs_demo_4.gen_topol_params_pdb
+  bash_top_top: !* vs_demo_4.bash_top_top
+  top_zip: !* vs_demo_4.top_zip
+  pose_ligand_xyz: !* vs_demo_4.pose_ligand_xyz
+  append_ligand_top_zip: !* vs_demo_4.append_ligand_top_zip
+  structure: !* vs_demo_4.structure
+  crd: !* vs_demo_4.crd
+  solvate_gro: !* vs_demo_4.solvate_gro
+  solvate_zip: !* vs_demo_4.solvate_zip
+  tpr: !* vs_demo_4.tpr
+  genion_gro: !* vs_demo_4.genion_gro
+  genion_zip: !* vs_demo_4.genion_zip
+  genion_pdb: !* vs_demo_4.genion_pdb
+  basic_tpr: !* vs_demo_4.basic_tpr
+  trr: !* vs_demo_4.trr
+  edr: !* vs_demo_4.edr
+  stability_log: !* vs_demo_4.stability_log
+  xtc: !* vs_demo_4.xtc
+  cpt: !* vs_demo_4.cpt
+  dhdl: !* vs_demo_4.dhdl
+  basic_crd: !* vs_demo_4.basic_crd
+  energy_min_steep_xvg: !* vs_demo_4.energy_min_steep_xvg
+  cg_tpr: !* vs_demo_4.cg_tpr
+  cg_trr: !* vs_demo_4.cg_trr
+  cg_edr: !* vs_demo_4.cg_edr
+  cg_log: !* vs_demo_4.cg_log
+  cg_xtc: !* vs_demo_4.cg_xtc
+  cg_cpt: !* vs_demo_4.cg_cpt
+  cg_dhdl: !* vs_demo_4.cg_dhdl
+  cg_crd: !* vs_demo_4.cg_crd
+  energy_min_cg_xvg: !* vs_demo_4.energy_min_cg_xvg
+  equil_tpr: !* vs_demo_4.equil_tpr
+  equil_trr: !* vs_demo_4.equil_trr
+  nvt_edr: !* vs_demo_4.nvt_edr
+  equil_log: !* vs_demo_4.equil_log
+  equil_xtc: !* vs_demo_4.equil_xtc
+  equil_cpt: !* vs_demo_4.equil_cpt
+  equil_dhdl: !* vs_demo_4.equil_dhdl
+  equil_crd: !* vs_demo_4.equil_crd
+  temperature_xvg: !* vs_demo_4.temperature_xvg
+  npt_tpr: !* vs_demo_4.npt_tpr
+  npt_trr: !* vs_demo_4.npt_trr
+  npt_edr: !* vs_demo_4.npt_edr
+  npt_log: !* vs_demo_4.npt_log
+  npt_xtc: !* vs_demo_4.npt_xtc
+  npt_cpt: !* vs_demo_4.npt_cpt
+  npt_dhdl: !* vs_demo_4.npt_dhdl
+  npt_gro: !* vs_demo_4.npt_gro
+  density_xvg: !* vs_demo_4.density_xvg
+  config_tag_mdp_prod: !* vs_demo_4.config_tag_mdp_prod
+  prod_tpr: !* vs_demo_4.prod_tpr
+  prod_trr: !* vs_demo_4.prod_trr
+  prod_edr: !* vs_demo_4.prod_edr
+  prod_log: !* vs_demo_4.prod_log
+  prod_xtc: !* vs_demo_4.prod_xtc
+  prod_cpt: !* vs_demo_4.prod_cpt
+  prod_dhdl: !* vs_demo_4.prod_dhdl
+  prod_gro: !* vs_demo_4.prod_gro
+  ndx: !* vs_demo_4.ndx
+  rmsd_equil_ligand_fit_xvg: !* vs_demo_4.rmsd_equil_ligand_fit_xvg
+  rmsd_equil_mainchain_xvg: !* vs_demo_4.rmsd_equil_mainchain_xvg
+  xvg: !* vs_demo_4.xvg
+  analysis_trr: !* vs_demo_4.analysis_trr
+  gmx_rms_nofit_xvg: !* vs_demo_4.gmx_rms_nofit_xvg
+  analysis_final_ndx: !* vs_demo_4.analysis_final_ndx
+  analysis_crd: !* vs_demo_4.analysis_crd
+  str: !* vs_demo_4.str
+  autodock_vina_rescore_2_pdb: !* vs_demo_4.autodock_vina_rescore_2_pdb
+  autodock_vina_rescore_2_mol2: !* vs_demo_4.autodock_vina_rescore_2_mol2
+  autodock_vina_rescore_2_stderr: !* vs_demo_4.autodock_vina_rescore_2_stderr
+  convert_pdbqt_pdb: !* vs_demo_4.convert_pdbqt_pdb
+  select_ligand_pdb: !* vs_demo_4.select_ligand_pdb
+  fix_pdb_atom_column_pdb: !* vs_demo_4.fix_pdb_atom_column_pdb
+  convert_mol2_2_mol2: !* vs_demo_4.convert_mol2_2_mol2
+  convert_mol2_2_stderr: !* vs_demo_4.convert_mol2_2_stderr
+  convert_pdbqt_2_pdb: !* vs_demo_4.convert_pdbqt_2_pdb
+  autodock_vina_rescore_2_ligand_pdbqt: !* vs_demo_4.autodock_vina_rescore_2_ligand_pdbqt
+  autodock_vina_rescore_2_log: !* vs_demo_4.autodock_vina_rescore_2_log
+  autodock_vina_rescore_2_docking_score: !* vs_demo_4.autodock_vina_rescore_2_docking_score
+  png: !* vs_demo_4.png

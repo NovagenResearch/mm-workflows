@@ -1,0 +1,17 @@
+# Source: biobb_adapters/biobb_adapters/cwl/biobb_vs/autodock_vina_run.cwl
+tool: autodock_vina_run
+container: quay.io/biocontainers/biobb_vs:4.1.1--pyhdfd78af_0
+needs:
+  network: true
+inputs:
+  input_ligand_pdbqt_path: File(chem/pdb) # EDAM: edam:format_1476
+  input_receptor_pdbqt_path: File(chem/pdb) # EDAM: edam:format_1476
+  input_box_path: File(chem/pdb) # EDAM: edam:format_1476
+  output_pdbqt_path: String = "system.pdbqt" # EDAM: edam:format_1476
+  output_log_path: String = "system.log" # EDAM: edam:format_2330
+  config: Opt(String)
+outputs:
+  output_pdbqt_path: File(chem/pdb) = glob("{output_pdbqt_path}") # EDAM: edam:format_1476
+  output_log_path: Opt(File(text/plain)) = glob("{output_log_path}") # EDAM: edam:format_2330
+command: 'autodock_vina_run {config: --config {config}} --output_log_path {output_log_path} --input_ligand_pdbqt_path {input_ligand_pdbqt_path}
+  --input_receptor_pdbqt_path {input_receptor_pdbqt_path} --input_box_path {input_box_path} --output_pdbqt_path {output_pdbqt_path}'

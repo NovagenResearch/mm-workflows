@@ -1,0 +1,13 @@
+# Source: mm-workflows/cwl_adapters/gmx_rms_nofit.cwl
+tool: gmx_rms_nofit
+container: quay.io/biocontainers/biobb_analysis:4.0.1--pyhdfd78af_0
+needs:
+  network: true
+inputs:
+  input_structure_path: File # EDAM: edam:format_2333, edam:format_2033, edam:format_1476
+  input_traj_path: File # EDAM: edam:format_3875, edam:format_3910, edam:format_2333, edam:format_2033, edam:format_1476, edam:format_3876
+  output_xvg_path: String = "system.xvg" # EDAM: edam:format_2030
+  input_index_path: Opt(File(edam/format_2033)) # EDAM: edam:format_2033
+outputs:
+  output_xvg_path: File(edam/format_2030) = glob("{output_xvg_path}") # EDAM: edam:format_2030
+command: 'gmx rms -fit none {input_index_path: -n {input_index_path}} -s {input_structure_path} -f {input_traj_path} -o {output_xvg_path}'

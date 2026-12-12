@@ -1,0 +1,27 @@
+# Source: sophios/cwl_adapters/scatter_plot.cwl
+tool: scatter_plot
+inputs:
+  xs: List(Float)
+  ys: List(Float)
+  ys2: List(Float)
+  output_png_path: String = "scatter.png" # EDAM: edam:format_3603
+container: jakefennick/scatter_plot
+outputs:
+  output_png_path: File(image/png) = glob("{output_png_path}") # EDAM: edam:format_3603
+# The plotting CLI takes one flag per nonempty series, followed by all its points.
+command: >-
+  python3 plot_series.py {output_png_path}
+  {xs: xs={xs}} {ys: ys={ys}} {ys2: ys2={ys2}}
+stage:
+  - as: plot_series.py
+    text: |
+      import os
+      import sys
+      from itertools import groupby
+
+      args = [sys.executable, "/scatter_plot.py", "--output_png_path", sys.argv[1]]
+      points = (point.split("=", 1) for point in sys.argv[2:])
+      for axis, group in groupby(points, key=lambda pair: pair[0]):
+          args.append("--" + axis)
+          args.extend(value for _, value in group)
+      os.execv(sys.executable, args)

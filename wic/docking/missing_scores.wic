@@ -1,0 +1,11 @@
+workflow: missing_scores
+inputs:
+  missing: Any = null
+steps:
+  require:
+    unbox:
+      value: !* missing
+      as: List(Float)
+    out: !& result
+outputs:
+  value: !* result

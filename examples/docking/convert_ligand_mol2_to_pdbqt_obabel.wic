@@ -1,60 +1,31 @@
+workflow: convert_ligand_mol2_to_pdbqt_obabel
+title: "Convert Ligand\nmol2 to Autodock pdbqt"
+inputs:
+  conformer_mol2: File
 steps:
-  - id: convert_pdbqt
+  convert_pdbqt:
+    run: ../../wic/tools/convert_pdbqt.wic
+    title: "Convert Ligand\nmol2 to Autodock pdbqt"
     in:
-      input_path: !* conformer.mol2
-#    out:
-#    - output_pdb_path: !& ligand_keywords.pdbqt
-        # NOTE: There is no way to preserve the order of the atoms. Indeed, the
-        # structure of the pdbqt flexibility annotations forces atoms in the same
-        # branch of the torsion tree to be listed sequentially in the pdbqt file.
-        # This loses topological information, in particular bond order.
-        # TODO: After docking, we need to extract the coordinates (only) from
-        # the poses and combine them with the original topology information.
-        # The alternative is to 'just' use openbabel, but that uses heuristics
-        # to guess the bond orders, which are far from perfect. We need the correct
-        # bond order information when generating the MD parameters with e.g. acpype.
-        # The topology doesn't depend on the coordinates, so why don't we just use
-        # the original mol2 file with acpype (i.e. before docking)? The problem is
-        # that in gromacs (specifically append_ligand and cat_pdb), the order of
-        # the atoms in the topology and coordinate files must match. If not, this
-        # effectively permutes the ligand coordinates. This causes the energy
-        # to be massive, which you can easily see in the first minimization plot.
-  - id: bash_pdb
-  # NOTE: split_pdbqt coincidentally also removes keywords.
+      input_path: !* conformer_mol2
+    out: !& convert_pdbqt
+  bash_pdb:
+    run: ../../wic/tools/bash_pdb.wic
+    title: Remove Keywords
     in:
-    # Remove the MODEL and ENDMDL keywords.
-    # Even if there is actually only one model, autodock simply looks for MODEL and ENDMDL.
-    # Unfortunately, all of the errors crash with the same cryptic message:
-    # Parse error on line ... in file ".../ligand.pdbqt": Unknown or inappropriate tag
-      script: !ii /pdbqt_remove_keywords.sh # NOTE: Initial / required
-#      input_pdb_path: !* ligand_keywords.pdbqt
-      output_pdb_path: !ii ligand_flex.pdbqt
-    out:
-    - output_pdb_path: !& ligand_flex.pdbqt
-  - id: bash_pdb
+      script: /pdbqt_remove_keywords.sh
+      input_pdb_path: !* convert_pdbqt.output_pdb_path
+      output_pdb_path: ligand_flex.pdbqt
+    out: !& bash_pdb
+  bash_pdb_2:
+    run: ../../wic/tools/bash_pdb.wic
+    title: "Remove Flexibility\nAnnotations"
     in:
-    # Add ROOT, ENDROOT, TORSDOF keywords (if necessary).
-    # Unfortunately, all of the errors crash with the same cryptic message:
-    # Parse error on line ... in file ".../ligand.pdbqt": Unknown or inappropriate tag
-      script: !ii /pdbqt_remove_flex.sh # NOTE: Initial / required
-      input_pdb_path: !* ligand_flex.pdbqt
-      output_pdb_path: !ii ligand_rigid.pdbqt
-    out:
-    - output_pdb_path: !& ligand_rigid.pdbqt
-
-wic:
-  graphviz:
-    label: Convert Ligand\nmol2 to Autodock pdbqt
-  steps:
-    (1, convert_pdbqt):
-      wic:
-        graphviz:
-          label: Convert Ligand\nmol2 to Autodock pdbqt
-    (2, bash_pdb):
-      wic:
-        graphviz:
-          label: Remove Keywords
-    (3, bash_pdb):
-      wic:
-        graphviz:
-          label: Remove Flexibility\nAnnotations
+      script: /pdbqt_remove_flex.sh
+      input_pdb_path: !* bash_pdb.output_pdb_path
+      output_pdb_path: ligand_rigid.pdbqt
+    out: !& bash_pdb_2
+outputs:
+  pdb: !* convert_pdbqt.output_pdb_path
+  ligand_flex_pdbqt: !* bash_pdb.output_pdb_path
+  ligand_rigid_pdbqt: !* bash_pdb_2.output_pdb_path

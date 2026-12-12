@@ -1,0 +1,12 @@
+# Source: biobb_adapters/biobb_adapters/cwl/biobb_vs/box.cwl
+tool: box
+container: quay.io/biocontainers/biobb_vs:4.1.1--pyhdfd78af_0
+needs:
+  network: true
+inputs:
+  input_pdb_path: File # EDAM: edam:format_1476
+  output_pdb_path: String = "system.pdb" # EDAM: edam:format_1476
+  config: Opt(String)
+outputs:
+  output_pdb_path: File(chem/pdb) = glob("{output_pdb_path}") # EDAM: edam:format_1476
+command: 'box {config: --config {config}} --input_pdb_path {input_pdb_path} --output_pdb_path {output_pdb_path}'

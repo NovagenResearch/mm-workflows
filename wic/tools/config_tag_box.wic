@@ -1,0 +1,15 @@
+# Source: mm-workflows/cwl_adapters/config_tag/config_tag_box.cwl
+tool: config_tag_box
+inputs:
+  offset: Float # EDAM: edam:format_2330
+container: node:22-alpine
+outputs:
+  output_config_string: String = text(stdout)
+env:
+  OFFSET: '{offset}'
+script:
+  interp:
+  - node
+  body: |
+    const e = process.env;
+    process.stdout.write(JSON.stringify({offset: Number(e.OFFSET)}));
