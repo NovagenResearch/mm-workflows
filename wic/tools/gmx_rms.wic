@@ -1,0 +1,16 @@
+# Wrapper of the GROMACS rms module for performing a Root Mean Square deviation (RMSd) analysis from a given GROMACS compatible trajectory.
+# Source: biobb_adapters/biobb_adapters/cwl/biobb_analysis/gmx_rms.cwl
+tool: gmx_rms
+container: quay.io/biocontainers/biobb_analysis:4.1.0--pyhdfd78af_0
+needs:
+  network: true
+inputs:
+  input_structure_path: File # EDAM: edam:format_2333, edam:format_2033, edam:format_1476
+  input_traj_path: File # EDAM: edam:format_3875, edam:format_3910, edam:format_2333, edam:format_2033, edam:format_1476, edam:format_3876
+  output_xvg_path: String = "system.xvg" # EDAM: edam:format_2030
+  input_index_path: Opt(File(edam/format_2033)) # EDAM: edam:format_2033
+  config: Opt(String)
+outputs:
+  output_xvg_path: File(edam/format_2030) = glob("{output_xvg_path}") # EDAM: edam:format_2030
+command: 'gmx_rms {config: --config {config}} {input_index_path: --input_index_path {input_index_path}} --input_structure_path
+  {input_structure_path} --input_traj_path {input_traj_path} --output_xvg_path {output_xvg_path}'

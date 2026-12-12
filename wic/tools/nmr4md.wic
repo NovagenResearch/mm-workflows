@@ -1,0 +1,13 @@
+# Plot NMR relaxation from a trajectory
+# Source: mm-workflows/cwl_adapters/nmr4md.cwl
+tool: nmr4md
+container: jakefennick/nmr4md
+inputs:
+  script: File(text/plain) # EDAM: edam:format_2330
+  input_tpr_path: File(edam/format_2333) # EDAM: edam:format_2333
+  input_trr_path: File(edam/format_3910) # EDAM: edam:format_3910
+  output_png_path: String = "nmr.png" # EDAM: edam:format_2330
+outputs:
+  output_png_path: File(image/png) = glob("{output_png_path}") # EDAM: edam:format_3603
+command: python3 /python_cwl_driver.py /workflow_types.py {script} --input_tpr_path {input_tpr_path}
+  --input_trr_path {input_trr_path} --output_png_path {output_png_path}

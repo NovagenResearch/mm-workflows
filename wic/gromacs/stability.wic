@@ -1,0 +1,105 @@
+workflow: stability
+title: "Molecular Dynamics Stability Analysis"
+inputs:
+  nsteps: Int
+  dt: Float
+  temperature: Float
+  pressure: Float
+  crd_path: File # EDAM: ['edam:format_1476', 'edam:format_2033']
+  top_zip_path: File(edam/format_3987) # EDAM: ['edam:format_3987']
+steps:
+  setup:
+    run: setup.wic
+    title: "System Setup"
+    in:
+      crd_path: !* crd_path
+      top_zip_path: !* top_zip_path
+    out: !& setup
+  basic:
+    run: basic.wic
+    title: "Molecular Dynamics"
+    in:
+      nsteps: !* nsteps
+      dt: !* dt
+      temperature: !* temperature
+      pressure: !* pressure
+      ion_topology: !* setup.genion_zip
+      coordinates: !* setup.genion_gro
+      steep_topology: !* setup.genion_zip
+      cg_topology: !* setup.genion_zip
+      nvt_topology: !* setup.genion_zip
+      npt_topology: !* setup.genion_zip
+    out: !& basic
+  analysis:
+    run: analysis.wic
+    title: "Stability Analysis"
+    in:
+      prod_trr: !* basic.prod_trr
+      min_tpr: !* basic.cg_tpr
+      prod_edr: !* basic.prod_edr
+      prod_gro: !* basic.prod_gro
+      prod_tpr: !* basic.prod_tpr
+      mainchain_reference: !* basic.prod_tpr
+      sidechain_reference: !* basic.prod_tpr
+    out: !& analysis
+outputs:
+  crd: !* setup.crd
+  solvate_gro: !* setup.solvate_gro
+  solvate_zip: !* setup.solvate_zip
+  tpr: !* setup.tpr
+  genion_gro: !* setup.genion_gro
+  genion_zip: !* setup.genion_zip
+  genion_pdb: !* setup.genion_pdb
+  basic_tpr: !* basic.tpr
+  trr: !* basic.trr
+  edr: !* basic.edr
+  log: !* basic.log
+  xtc: !* basic.xtc
+  cpt: !* basic.cpt
+  dhdl: !* basic.dhdl
+  basic_crd: !* basic.crd
+  energy_min_steep_xvg: !* basic.energy_min_steep_xvg
+  cg_tpr: !* basic.cg_tpr
+  cg_trr: !* basic.cg_trr
+  cg_edr: !* basic.cg_edr
+  cg_log: !* basic.cg_log
+  cg_xtc: !* basic.cg_xtc
+  cg_cpt: !* basic.cg_cpt
+  cg_dhdl: !* basic.cg_dhdl
+  cg_crd: !* basic.cg_crd
+  energy_min_cg_xvg: !* basic.energy_min_cg_xvg
+  equil_tpr: !* basic.equil_tpr
+  equil_trr: !* basic.equil_trr
+  nvt_edr: !* basic.nvt_edr
+  equil_log: !* basic.equil_log
+  equil_xtc: !* basic.equil_xtc
+  equil_cpt: !* basic.equil_cpt
+  equil_dhdl: !* basic.equil_dhdl
+  equil_crd: !* basic.equil_crd
+  temperature_xvg: !* basic.temperature_xvg
+  npt_tpr: !* basic.npt_tpr
+  npt_trr: !* basic.npt_trr
+  npt_edr: !* basic.npt_edr
+  npt_log: !* basic.npt_log
+  npt_xtc: !* basic.npt_xtc
+  npt_cpt: !* basic.npt_cpt
+  npt_dhdl: !* basic.npt_dhdl
+  npt_gro: !* basic.npt_gro
+  density_xvg: !* basic.density_xvg
+  config_tag_mdp_prod: !* basic.config_tag_mdp_prod
+  prod_tpr: !* basic.prod_tpr
+  prod_trr: !* basic.prod_trr
+  prod_edr: !* basic.prod_edr
+  prod_log: !* basic.prod_log
+  prod_xtc: !* basic.prod_xtc
+  prod_cpt: !* basic.prod_cpt
+  prod_dhdl: !* basic.prod_dhdl
+  prod_gro: !* basic.prod_gro
+  rmsd_equil_mainchain_xvg: !* analysis.rmsd_equil_mainchain_xvg
+  rmsd_equil_sidechain_xvg: !* analysis.rmsd_equil_sidechain_xvg
+  rmsd_xray_mainchain_xvg: !* analysis.rmsd_xray_mainchain_xvg
+  radius_gyration_xvg: !* analysis.radius_gyration_xvg
+  energy_total_xvg: !* analysis.energy_total_xvg
+  solute_ndx: !* analysis.solute_ndx
+  analysis_crd: !* analysis.crd
+  prod_pdb: !* analysis.prod_pdb

@@ -1,0 +1,40 @@
+workflow: nvt
+title: "Constant\nVolume"
+inputs:
+  coordinates: File
+  topology: File(edam/format_3987)
+steps:
+  grompp:
+    run: ../tools/grompp.wic
+    title: "Update\nTopology"
+    in:
+      input_crd_path: !* coordinates
+      input_top_zip_path: !* topology
+      config: '{"mdp": {"comm-grps": "system", "comm-mode": "Linear", "constraints": "h-bonds", "coulombtype": "PME",
+        "dt": 0.002, "integrator": "md", "nstenergy": 10, "nsteps": 10000, "nstxout": 100, "rcoulomb": 1.0, "ref-t":
+        298, "rvdw": 1.0, "tau-t": 2, "tc-grps": "system"}}'
+    out: !& grompp
+  mdrun:
+    run: ../tools/mdrun.wic
+    title: "Molecular\nDynamics"
+    in:
+      input_tpr_path: !* grompp.output_tpr_path
+    out: !& mdrun
+  gmx_energy:
+    run: ../tools/gmx_energy.wic
+    title: "Analyze & Plot\nTemperature\nTimeseries"
+    in:
+      input_energy_path: !* mdrun.output_edr_path
+      output_xvg_path: temperature.xvg
+      config: '{"terms": ["Temperature"]}'
+    out: !& gmx_energy
+outputs:
+  tpr: !* grompp.output_tpr_path
+  trr: !* mdrun.output_trr_path
+  nvt_edr: !* mdrun.output_edr_path
+  log: !* mdrun.output_log_path
+  xtc: !* mdrun.output_xtc_path
+  cpt: !* mdrun.output_cpt_path
+  dhdl: !* mdrun.output_dhdl_path
+  crd: !* mdrun.output_crd_path
+  temperature_xvg: !* gmx_energy.output_xvg_path

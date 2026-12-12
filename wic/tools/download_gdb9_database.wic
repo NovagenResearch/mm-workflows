@@ -1,0 +1,20 @@
+# Run a Bash script
+# Source: mm-workflows/cwl_adapters/download_gdb9_database.cwl
+tool: download_gdb9_database
+container: ndonyapour/molgan
+needs:
+  network: true
+inputs:
+  output_sdf_path: String = "system.sdf" # EDAM: edam:format_3814
+  output_NP_Score_path: Opt(String) = "NP.gz" # EDAM: edam:format_3987
+  output_SA_Score_path: Opt(String) = "SA.gz" # EDAM: edam:format_3987
+outputs:
+  output_sdf_path: File(chem/sdf) = glob("{output_sdf_path}") # EDAM: edam:format_3814
+  output_NP_Score_path: File(edam/format_3987) = glob("{output_NP_Score_path}") # EDAM: edam:format_3987
+  output_SA_Score_path: File(edam/format_3987) = glob("{output_SA_Score_path}") # EDAM: edam:format_3987
+command: 'bash -c "set -euo pipefail\nwget -nv --no-clobber https://deepchemdata.s3-us-west-1.amazonaws.com/datasets/gdb9.tar.gz\ntar
+  xvzf gdb9.tar.gz\nrm gdb9.tar.gz\nrm gdb9.sdf.csv\nif [ \"gdb9.sdf\" != \"$1\" ]; then\n   mv gdb9.sdf \"$1\"\nfi\nwget
+  -nv --no-clobber https://github.com/gablg1/ORGAN/raw/master/organ/NP_score.pkl.gz\nwget -nv --no-clobber https://github.com/gablg1/ORGAN/raw/master/organ/SA_score.pkl.gz\nif
+  [ \"NP_score.pkl.gz\" != \"$2\" ]; then\n   mv NP_score.pkl.gz \"$2\"\nfi\nif [ \"SA_score.pkl.gz\" != \"$3\" ]; then\n   mv
+  SA_score.pkl.gz \"$3\"\nfi\n" download_gdb9_database.sh {output_sdf_path} {output_NP_Score_path: {output_NP_Score_path}}
+  {output_SA_Score_path: {output_SA_Score_path}}'

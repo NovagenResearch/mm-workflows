@@ -1,0 +1,28 @@
+# Returns a dictionary of the given arguments as a JSON-encoded string.
+# Source: mm-workflows/cwl_adapters/config_tag/config_tag_mdp.cwl
+tool: config_tag_mdp
+inputs:
+  config: String = "{}" # EDAM: edam:format_2330
+  nsteps: Int
+  dt: Float
+  temperature: Float
+  pressure: Float
+outputs:
+  output_config_string: String = text(stdout)
+env:
+  CONFIG: '{config}'
+  NSTEPS: '{nsteps}'
+  DT: '{dt}'
+  TEMPERATURE: '{temperature}'
+  PRESSURE: '{pressure}'
+script:
+  interp:
+  - node
+  body: |
+    const e = process.env;
+    const config = JSON.parse(e.CONFIG);
+    if (!('mdp' in config)) config.mdp = {};
+    Object.assign(config.mdp, {nsteps: Number(e.NSTEPS), dt: Number(e.DT),
+                               'ref-t': Number(e.TEMPERATURE), 'ref-p': Number(e.PRESSURE)});
+    process.stdout.write(JSON.stringify(config));
+container: node:22-alpine

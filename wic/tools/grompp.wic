@@ -1,0 +1,19 @@
+# Wrapper of the GROMACS grompp module.
+# Source: biobb_adapters/biobb_adapters/cwl/biobb_gromacs/grompp.cwl
+tool: grompp
+container: quay.io/biocontainers/biobb_gromacs:4.1.1--pyhdfd78af_0
+needs:
+  network: true
+inputs:
+  input_crd_path: File # EDAM: edam:format_2033, edam:format_1476
+  input_top_zip_path: File(edam/format_3987) # EDAM: edam:format_3987
+  output_tpr_path: String = "system.tpr" # EDAM: edam:format_2333
+  input_cpt_path: Opt(File(edam/format_2333)) # EDAM: edam:format_2333
+  input_ndx_path: Opt(File(edam/format_2033)) # EDAM: edam:format_2033
+  input_mdp_path: Opt(File(text/plain)) # EDAM: edam:format_2330
+  config: Opt(String)
+outputs:
+  output_tpr_path: File(edam/format_2333) = glob("{output_tpr_path}") # EDAM: edam:format_2333
+command: 'grompp {config: --config {config}} {input_cpt_path: --input_cpt_path {input_cpt_path}} {input_mdp_path: --input_mdp_path
+  {input_mdp_path}} {input_ndx_path: --input_ndx_path {input_ndx_path}} --input_gro_path {input_crd_path} --input_top_zip_path
+  {input_top_zip_path} --output_tpr_path {output_tpr_path}'

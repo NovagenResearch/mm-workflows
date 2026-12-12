@@ -1,0 +1,23 @@
+# Returns a dictionary of the given arguments as a JSON-encoded string.
+# Source: mm-workflows/cwl_adapters/config_tag/config_tag_pdb.cwl
+tool: config_tag_pdb
+inputs:
+  pdb_id: String # EDAM: edam:format_2330
+  filter_json: String = "null"
+outputs:
+  output_config_string: String = text(stdout)
+env:
+  PDB_ID: '{pdb_id}'
+  FILTER: '{filter_json}'
+script:
+  interp:
+  - node
+  body: |
+    const filter = JSON.parse(process.env.FILTER);
+    if (filter !== null && typeof filter !== "boolean" &&
+        !(Array.isArray(filter) && filter.every(x => typeof x === "string"))) {
+      throw new Error("filter must be null, a boolean, or a list of strings");
+    }
+    if (filter == true) throw new Error("filter doesn't accept True");
+    process.stdout.write(JSON.stringify({pdb_code: process.env.PDB_ID, filter}));
+container: node:22-alpine

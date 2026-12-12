@@ -1,0 +1,24 @@
+workflow: analysis_realtime
+title: "Real-time Analysis"
+inputs:
+  prod_trr: File
+  min_tpr: File
+  prod_edr: File(text/plain)
+  mainchain_reference: File
+  sidechain_reference: File
+steps:
+  analysis_realtime_protein:
+    run: analysis_realtime_protein.wic
+    in:
+      prod_trr: !* prod_trr
+      min_tpr: !* min_tpr
+      prod_edr: !* prod_edr
+      mainchain_reference: !* mainchain_reference
+      sidechain_reference: !* sidechain_reference
+    out: !& analysis_realtime_protein
+outputs:
+  rmsd_equil_mainchain_xvg: !* analysis_realtime_protein.rmsd_equil_mainchain_xvg
+  rmsd_equil_sidechain_xvg: !* analysis_realtime_protein.rmsd_equil_sidechain_xvg
+  rmsd_xray_mainchain_xvg: !* analysis_realtime_protein.rmsd_xray_mainchain_xvg
+  radius_gyration_xvg: !* analysis_realtime_protein.radius_gyration_xvg
+  energy_total_xvg: !* analysis_realtime_protein.energy_total_xvg

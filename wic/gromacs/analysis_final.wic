@@ -1,0 +1,19 @@
+workflow: analysis_final
+title: "Real-time Analysis"
+inputs:
+  min_tpr: File
+  prod_gro: File
+  prod_tpr: File
+steps:
+  analysis_final_steps:
+    run: analysis_final_steps.wic
+    title: "Final Analysis"
+    in:
+      min_tpr: !* min_tpr
+      prod_gro: !* prod_gro
+      prod_tpr: !* prod_tpr
+    out: !& analysis_final_steps
+outputs:
+  solute_ndx: !* analysis_final_steps.solute_ndx
+  crd: !* analysis_final_steps.crd
+  prod_pdb: !* analysis_final_steps.prod_pdb

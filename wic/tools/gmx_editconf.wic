@@ -1,0 +1,19 @@
+# Wrapper class for the GROMACS editconf module.
+# Source: mm-workflows/cwl_adapters/gmx_editconf.cwl
+tool: gmx_editconf
+container: quay.io/biocontainers/biobb_gromacs:4.0.0--pyhdfd78af_1
+needs:
+  network: true
+inputs:
+  input_crd_path: File # EDAM: edam:format_2033, edam:format_1476
+  output_crd_path: String = "system.g96" # EDAM: edam:format_2033, edam:format_1476
+  distance_to_molecule: Opt(Float)
+  box_type: Opt(String)
+  box_vector_lengths: Opt(List(Float))
+  box_vector_angles: Opt(List(Float))
+  align_principal_axes: Opt(Int)
+outputs:
+  output_crd_path: File(edam/format_2033) = glob("{output_crd_path}") # EDAM: edam:format_2033
+command: 'gmx -nobackup -nocopyright editconf -f {input_crd_path} -o {output_crd_path} {distance_to_molecule: -d {distance_to_molecule}}
+  {box_type: -bt {box_type}} {box_vector_lengths: -box {box_vector_lengths: {box_vector_lengths}}} {box_vector_angles:
+  -angles {box_vector_angles: {box_vector_angles}}} {align_principal_axes: -princ {align_principal_axes}}'
