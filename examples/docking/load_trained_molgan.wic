@@ -1,18 +1,18 @@
+workflow: load_trained_molgan
+title: "MolGAN"
 steps:
-    load_trained_molgan_model:
-      in:
-        input_data_path: !ii /MolGAN/data/data.pkl
-        input_NP_Score_path: !ii /MolGAN/data/NP_score.pkl.gz
-        input_SA_Score_path: !ii /MolGAN/data/SA_score.pkl.gz
-        input_model_dir: !ii /MolGAN/trained_models
-        output_sdf_path: !ii generated_mols.sdf
-        output_log_path: !ii test_log
-
-wic:
-  graphviz:
-    label: MolGAN
-  steps:
-    (1, run_trained_molgan_model):
-      wic:
-        graphviz:
-          label: Generate Molecules with the Trained Model
+  generate:
+    run: ../../wic/tools/load_trained_molgan_model.wic
+    title: "Generate Molecules with the Trained Model"
+    in:
+      input_data_path: /MolGAN/data/data.pkl
+      input_NP_Score_path: /MolGAN/data/NP_score.pkl.gz
+      input_SA_Score_path: /MolGAN/data/SA_score.pkl.gz
+      input_model_dir: /MolGAN/trained_models
+      output_log_path: test_log
+      output_sdf_path: generated_mols.sdf
+    out: !& generate
+outputs:
+  test_log: !* generate.output_log_path
+  generated_mols_sdf: !* generate.output_sdf_path
+  stderr: !* generate.stderr

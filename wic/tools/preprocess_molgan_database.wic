@@ -1,0 +1,18 @@
+# MolGAN tool for generating small molecules
+# Source: mm-workflows/cwl_adapters/preprocess_molgan_database.cwl
+tool: preprocess_molgan_database
+container: ndonyapour/molgan
+needs:
+  network: true
+env:
+  RDKIT_ERROR_LOGGING: '{rdkit_error_logging}'
+inputs:
+  input_sdf_path: File(chem/sdf) = "system.sdf" # EDAM: edam:format_3814
+  output_data_path: String = "system.pkl" # EDAM: edam:format_3653
+  rdkit_error_logging: Opt(String) = "ON" # EDAM: edam:format_2330
+outputs:
+  output_data_path: File(edam/format_3653) = glob("{output_data_path}") # EDAM: edam:format_3653
+  stderr: File = glob("stderr")
+stderr: stderr
+command: python /MolGAN/utils/sparse_molecular_dataset.py --input_sdf_path {input_sdf_path} --output_data_path
+  {output_data_path}

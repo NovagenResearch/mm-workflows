@@ -1,58 +1,52 @@
+workflow: molgan
+title: "MolGAN Tool for Generating Small Molecules"
 steps:
-    download_gdb9_database:
-      in:
-        output_NP_Score_path: !ii NP_score.pkl.gz
-        output_SA_Score_path: !ii SA_score.pkl.gz
-      out:
-      - output_sdf_path: !& gdb9.sdf
-      - output_NP_Score_path: !& NP_score.pkl.gz
-      - output_SA_Score_path: !& SA_score.pkl.gz
-
-    preprocess_molgan_database:
-      in:
-        input_sdf_path: !* gdb9.sdf
-      out:
-      - output_data_path: !& data.pkl
-
-    train_molgan_model:
-      in:
-        input_data_path: !* data.pkl
-        input_NP_Score_path: !* NP_score.pkl.gz
-        input_SA_Score_path: !* SA_score.pkl.gz
-        output_log_path: !ii training_log
-        output_model_dir: !ii models
-        validation_metrics: !ii 'validity,sas'
-        num_epochs: !ii 2
-        save_frequency: !ii 1
-      out:
-      - output_model_dir: !& models
-
-    run_trained_molgan_model:
-      in:
-        input_data_path: !* data.pkl
-        input_NP_Score_path: !* NP_score.pkl.gz
-        input_SA_Score_path: !* SA_score.pkl.gz
-        input_model_dir: !* models
-        output_sdf_path: !ii generated_mols.sdf
-        output_log_path: !ii test_log
-
-wic:
-  graphviz:
-    label: MolGAN Tool for Generating Small Molecules
-  steps:
-    (1, download_gdb9_database):
-      wic:
-        graphviz:
-          label: Download GDB9 Database
-    (2, preprocess_molgan_database):
-      wic:
-        graphviz:
-          label: Preprocess The GDB9 Database
-    (3, train_molgan_model):
-      wic:
-        graphviz:
-          label: Train The model
-    (4, run_trained_molgan_model):
-      wic:
-        graphviz:
-          label: Generate Molecules With the Trained model
+  download:
+    run: ../../wic/tools/download_gdb9_database.wic
+    title: "Download GDB9 Database"
+    in:
+      output_NP_Score_path: NP_score.pkl.gz
+      output_SA_Score_path: SA_score.pkl.gz
+    out: !& download
+  preprocess:
+    run: ../../wic/tools/preprocess_molgan_database.wic
+    title: "Preprocess The GDB9 Database"
+    in:
+      input_sdf_path: !* download.output_sdf_path
+    out: !& preprocess
+  train:
+    run: ../../wic/tools/train_molgan_model.wic
+    title: "Train The model"
+    in:
+      input_data_path: !* preprocess.output_data_path
+      input_NP_Score_path: !* download.output_NP_Score_path
+      input_SA_Score_path: !* download.output_SA_Score_path
+      output_log_path: training_log
+      output_model_dir: models
+      validation_metrics: validity,sas
+      num_epochs: 2
+      save_frequency: 1
+    out: !& train
+  generate:
+    run: ../../wic/tools/run_trained_molgan_model.wic
+    title: "Generate Molecules With the Trained model"
+    in:
+      input_data_path: !* preprocess.output_data_path
+      input_NP_Score_path: !* download.output_NP_Score_path
+      input_SA_Score_path: !* download.output_SA_Score_path
+      input_model_dir: !* train.output_model_dir
+      output_log_path: test_log
+      output_sdf_path: generated_mols.sdf
+    out: !& generate
+outputs:
+  gdb9_sdf: !* download.output_sdf_path
+  np_score_pkl_gz: !* download.output_NP_Score_path
+  sa_score_pkl_gz: !* download.output_SA_Score_path
+  data_pkl: !* preprocess.output_data_path
+  stderr: !* preprocess.stderr
+  training_log: !* train.output_log_path
+  models: !* train.output_model_dir
+  train_stderr: !* train.stderr
+  test_log: !* generate.output_log_path
+  generated_mols_sdf: !* generate.output_sdf_path
+  generate_stderr: !* generate.stderr

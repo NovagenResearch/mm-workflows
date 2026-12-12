@@ -1,0 +1,38 @@
+workflow: download_pdb
+title: "Molecular\nModeling"
+inputs:
+  pdb_id: String # EDAM: ['edam:format_1476']
+steps:
+  config_tag_pdb:
+    run: ../tools/config_tag_pdb.wic
+    title: "Specify PDB Code"
+    in:
+      pdb_id: !* pdb_id
+    out: !& config_tag_pdb
+  pdb:
+    run: ../tools/pdb.wic
+    title: "Download and Clean\nPDB File"
+    in:
+      output_pdb_path: protein_models.pdb
+      config: !* config_tag_pdb.output_config_string
+    out: !& pdb
+  extract_model:
+    run: ../tools/extract_model.wic
+    title: "Extract First Model"
+    in:
+      input_structure_path: !* pdb.output_pdb_path
+      config: '{"models": [1]}'
+    out: !& extract_model
+  atomselect:
+    run: ../tools/atomselect.wic
+    title: "Remove Unknown Residues"
+    in:
+      script: ../../examples/scripts/atomselect.py
+      selection_string: not resname UNK
+      input_pdb_path: !* extract_model.output_structure_path
+    out: !& atomselect
+outputs:
+  pdb_id_str: !* config_tag_pdb.output_config_string
+  protein_models_pdb: !* pdb.output_pdb_path
+  structure: !* extract_model.output_structure_path
+  protein_pdb: !* atomselect.output_pdb_path

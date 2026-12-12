@@ -1,0 +1,22 @@
+# A tool that fixes structural issues in proteins
+# Source: mm-workflows/cwl_adapters/pdb_fixer.cwl
+tool: pdb_fixer
+container: ndonyapour/pdbfixer
+needs:
+  network: true
+inputs:
+  input_pdb_path: Opt(File(chem/pdb)) # EDAM: edam:format_1476
+  input_helper_pdb_path: Opt(File(chem/pdb)) # EDAM: edam:format_1476
+  pdbid: Opt(String) # EDAM: edam:format_2330
+  url: Opt(String) # EDAM: edam:format_2330
+  output_pdb_path: String # EDAM: edam:format_1476
+  add_atoms: Opt(String) = "all" # EDAM: edam:format_2330
+  add_residues: Opt(Bool) = false # EDAM: edam:format_2330
+  replace_nonstandard: Opt(Bool) = false # EDAM: edam:format_2330
+  keep_heterogens: Opt(String) = "all" # EDAM: edam:format_2330
+outputs:
+  output_pdb_path: File(chem/pdb) = glob("{output_pdb_path}") # EDAM: edam:format_1476
+command: 'python /pdb_fixer.py {add_atoms: --add_atoms {add_atoms}} {add_residues: --add_residues} {input_helper_pdb_path:
+  --input_helper_pdb_path {input_helper_pdb_path}} {input_pdb_path: --input_pdb_path {input_pdb_path}} {keep_heterogens:
+  --keep_heterogens {keep_heterogens}} --output_pdb_path {output_pdb_path} {pdbid: --pdbid {pdbid}} {replace_nonstandard:
+  --replace_nonstandard} {url: --url {url}}'

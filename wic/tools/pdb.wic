@@ -1,0 +1,12 @@
+# This class is a wrapper for downloading a PDB structure from the Protein Data Bank.
+# Source: biobb_adapters/biobb_adapters/cwl/biobb_io/pdb.cwl
+tool: pdb
+container: quay.io/biocontainers/biobb_io:4.1.0--pyhdfd78af_0
+needs:
+  network: true
+inputs:
+  output_pdb_path: String = "system.pdb" # EDAM: edam:format_1476
+  config: String
+outputs:
+  output_pdb_path: File(chem/pdb) = glob("{output_pdb_path}") # EDAM: edam:format_1476
+command: pdb --config {config} --output_pdb_path {output_pdb_path}

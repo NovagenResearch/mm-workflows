@@ -1,0 +1,14 @@
+# This class is a wrapper of the Structure Checking tool to add hydrogens to a 3D structure.
+# Source: biobb_adapters/biobb_adapters/cwl/biobb_structure_utils/str_check_add_hydrogens.cwl
+tool: str_check_add_hydrogens
+container: quay.io/biocontainers/biobb_structure_utils:4.1.0--pyhdfd78af_0
+needs:
+  network: true
+inputs:
+  input_structure_path: File(chem/pdb) # EDAM: edam:format_1476
+  output_structure_path: String = "system.pdb" # EDAM: edam:format_1476
+  config: Opt(String)
+outputs:
+  output_structure_path: File(chem/pdb) = glob("{output_structure_path}") # EDAM: edam:format_1476
+command: 'str_check_add_hydrogens {config: --config {config}} --input_structure_path {input_structure_path} --output_structure_path
+  {output_structure_path}'

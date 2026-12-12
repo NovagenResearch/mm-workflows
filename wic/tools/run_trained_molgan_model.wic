@@ -1,0 +1,25 @@
+# MolGAN tool for generating small molecules
+# Source: mm-workflows/cwl_adapters/run_trained_molgan_model.cwl
+tool: run_trained_molgan_model
+container: ndonyapour/molgan
+needs:
+  network: true
+env:
+  RDKIT_ERROR_LOGGING: '{rdkit_error_logging}'
+inputs:
+  input_data_path: File(edam/format_3653) = "system.pkl" # EDAM: edam:format_3653
+  input_NP_Score_path: File(edam/format_3987) = "NP.gz" # EDAM: edam:format_3987
+  input_SA_Score_path: File(edam/format_3987) = "SA.gz" # EDAM: edam:format_3987
+  input_model_dir: Dir(text/plain) = "output" # EDAM: edam:format_2330
+  output_log_path: String = "system.log" # EDAM: edam:format_2330
+  output_sdf_path: String = "system.sdf" # EDAM: edam:format_3814
+  num_samples: Opt(Int) = 1000 # EDAM: edam:format_2330
+  rdkit_error_logging: Opt(String) = "ON" # EDAM: edam:format_2330
+outputs:
+  output_log_path: File(text/plain) = glob("{output_log_path}") # EDAM: edam:format_2330
+  output_sdf_path: File(chem/sdf) = glob("{output_sdf_path}") # EDAM: edam:format_3814
+  stderr: File = glob("stderr")
+stderr: stderr
+command: 'python /MolGAN/run_trained_model.py --input_NP_Score_path {input_NP_Score_path} --input_SA_Score_path {input_SA_Score_path}
+  --input_data_path {input_data_path} --input_model_dir {input_model_dir} {num_samples: --num_samples {num_samples}}
+  --output_log_path {output_log_path} --output_sdf_path {output_sdf_path}'

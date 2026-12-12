@@ -1,0 +1,37 @@
+# Wrapper of the GROMACS mdrun module with GPUs.
+# Source: mm-workflows/gpu/mdrun.cwl
+tool: mdrun
+container: jakefennick/gromacs:2023.2
+needs:
+  gpus: 1
+  network: true
+  gpu_runtime: '11.8'
+  gpu_capability: '3.0'
+inputs:
+  nb_terms: Opt(String) = "gpu"
+  bonded_terms: Opt(String) = "gpu"
+  pme_terms: Opt(String) = "gpu"
+  pme_fft_terms: Opt(String) = "gpu"
+  update_terms: Opt(String) = "gpu"
+  number_threads: Int = 2
+  input_tpr_path: File(edam/format_2333) # EDAM: edam:format_2333
+  output_trr_path: String = "system.trr" # EDAM: edam:format_3910
+  output_crd_path: String = "system.gro" # EDAM: edam:format_2033
+  output_edr_path: String = "system.edr" # EDAM: edam:format_2330
+  output_log_path: String = "system.log" # EDAM: edam:format_2330
+  input_cpt_path: Opt(File(edam/format_2333)) # EDAM: edam:format_2333
+  output_xtc_path: String = "system.xtc" # EDAM: edam:format_3875
+  output_cpt_path: String = "system.cpt" # EDAM: edam:format_2333
+  output_dhdl_path: String = "system.xvg" # EDAM: edam:format_2033
+outputs:
+  output_trr_path: File(edam/format_3910) = glob("{output_trr_path}") # EDAM: edam:format_3910
+  output_edr_path: File(text/plain) = glob("{output_edr_path}") # EDAM: edam:format_2330
+  output_log_path: File(text/plain) = glob("{output_log_path}") # EDAM: edam:format_2330
+  output_xtc_path: Opt(File(edam/format_3875)) = glob("{output_xtc_path}") # EDAM: edam:format_3875
+  output_cpt_path: Opt(File(edam/format_2333)) = glob("{output_cpt_path}") # EDAM: edam:format_2333
+  output_dhdl_path: Opt(File(edam/format_2033)) = glob("{output_dhdl_path}") # EDAM: edam:format_2033
+  output_crd_path: File(edam/format_2033) = glob("{output_crd_path}") # EDAM: edam:format_2033
+command: '/gromacs/bin/gmx mdrun {bonded_terms: -bonded {bonded_terms}} {input_cpt_path: -cpi {input_cpt_path}} -s {input_tpr_path}
+  {nb_terms: -nb {nb_terms}} -nt {number_threads} -cpo {output_cpt_path} -c {output_crd_path} -dhdl {output_dhdl_path}
+  -e {output_edr_path} -g {output_log_path} -o {output_trr_path} -x {output_xtc_path} {pme_fft_terms: -pmefft {pme_fft_terms}}
+  {pme_terms: -pme {pme_terms}} {update_terms: -update {update_terms}}'

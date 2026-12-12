@@ -1,0 +1,13 @@
+# Wrapper of the GROMACS energy module for extracting energy components from a given GROMACS energy file.
+# Source: biobb_adapters/biobb_adapters/cwl/biobb_analysis/gmx_energy.cwl
+tool: gmx_energy
+container: quay.io/biocontainers/biobb_analysis:4.1.0--pyhdfd78af_0
+needs:
+  network: true
+inputs:
+  input_energy_path: File(text/plain) # EDAM: edam:format_2330
+  output_xvg_path: String = "system.xvg" # EDAM: edam:format_2030
+  config: Opt(String)
+outputs:
+  output_xvg_path: File(edam/format_2030) = glob("{output_xvg_path}") # EDAM: edam:format_2030
+command: 'gmx_energy {config: --config {config}} --input_energy_path {input_energy_path} --output_xvg_path {output_xvg_path}'
