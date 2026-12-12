@@ -1,0 +1,12 @@
+# Source: biobb_adapters/biobb_adapters/cwl/biobb_vs/extract_model_pdbqt.cwl
+tool: extract_model_pdbqt
+container: quay.io/biocontainers/biobb_vs:4.1.1--pyhdfd78af_0
+needs:
+  network: true
+inputs:
+  input_pdbqt_path: File(chem/pdb) # EDAM: edam:format_1476
+  output_pdbqt_path: String = "system.pdbqt" # EDAM: edam:format_1476
+  config: Opt(String)
+outputs:
+  output_pdbqt_path: File(chem/pdb) = glob("{output_pdbqt_path}") # EDAM: edam:format_1476
+command: 'extract_model_pdbqt {config: --config {config}} --input_pdbqt_path {input_pdbqt_path} --output_pdbqt_path {output_pdbqt_path}'

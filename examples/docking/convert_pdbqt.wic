@@ -1,49 +1,38 @@
+workflow: convert_pdbqt
+title: "Assign Partial\nCharges"
 inputs:
-  input_pdb_path:
-    type: File
-    format:
-    - edam:format_1476
-  input_sdf_path:
-    type: File
-    format:
-    - edam:format_3814
-
+  input_pdb_path: File(chem/pdb) # EDAM: edam:format_1476
+  input_sdf_path: File(chem/sdf) # EDAM: edam:format_3814
 steps:
-- id: convert_mol2
-  in:
-    input_path: input_sdf_path
-
-- id: convert_pdbqt
-  out:
-  - output_pdb_path: !& mol_prod.pdbqt
-
-- id: convert_mol2
-  in:
-    input_path: input_pdb_path
-
-- id: convert_pdbqt
-  in:
-    arg1: !ii -xr # Receptor needs to be rigid
-  out:
-  - output_pdb_path: !& receptor_prod.pdbqt
-
-wic:
-  graphviz:
-    label: Assign Partial\nCharges
-  steps:
-    (1, convert_mol2):
-      wic:
-        graphviz:
-          label: Assign Partial Charges
-    (2, convert_pdbqt):
-      wic:
-        graphviz:
-          label: Convert to\npdbqt format
-    (3, convert_mol2):
-      wic:
-        graphviz:
-          label: Assign Partial Charges
-    (4, convert_pdbqt):
-      wic:
-        graphviz:
-          label: Convert to\npdbqt format
+  ligand_mol2:
+    run: ../../wic/tools/convert_mol2.wic
+    title: Assign Partial Charges
+    in:
+      input_path: !* input_sdf_path
+    out: !& ligand_mol2
+  ligand_pdbqt:
+    run: ../../wic/tools/convert_pdbqt.wic
+    title: "Convert to\npdbqt format"
+    in:
+      input_path: !* ligand_mol2.output_mol2_path
+    out: !& ligand_pdbqt
+  receptor_mol2:
+    run: ../../wic/tools/convert_mol2.wic
+    title: Assign Partial Charges
+    in:
+      input_path: !* input_pdb_path
+    out: !& receptor_mol2
+  receptor_pdbqt:
+    run: ../../wic/tools/convert_pdbqt.wic
+    title: "Convert to\npdbqt format"
+    in:
+      input_path: !* receptor_mol2.output_mol2_path
+      arg1: -xr
+    out: !& receptor_pdbqt
+outputs:
+  ligand_mol2: !* ligand_mol2.output_mol2_path
+  ligand_stderr: !* ligand_mol2.stderr
+  ligand_pdbqt: !* ligand_pdbqt.output_pdb_path
+  receptor_mol2: !* receptor_mol2.output_mol2_path
+  receptor_stderr: !* receptor_mol2.stderr
+  receptor_pdbqt: !* receptor_pdbqt.output_pdb_path

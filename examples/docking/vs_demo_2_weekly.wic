@@ -1,15 +1,128 @@
+workflow: vs_demo_2_weekly
 steps:
-  vs_demo_2.wic:
-
-wic:
-  steps:
-    (1, vs_demo_2.wic):
-      wic:
-        steps:
-          (3, download_smiles_ligand_db.wic):
-            in:
-              max_row: !ii 4 # Override default 1
-          (8, autodock_vina_filter):
-            in:
-              max_num_poses_per_ligand: !ii 2 # Override default 1
-              max_num_poses_total: !ii 4 # Override default 1
+  vs_demo_2:
+    run: vs_demo_2.wic
+    title: Virtual Screening Demo
+    out: !& vs_demo_2
+    in:
+      max_row: 4
+      max_num_poses_per_ligand: 2
+      max_num_poses_total: 4
+outputs:
+  pdb_id_str: !* vs_demo_2.pdb_id_str
+  protein_models_pdb: !* vs_demo_2.protein_models_pdb
+  structure: !* vs_demo_2.structure
+  protein_pdb: !* vs_demo_2.protein_pdb
+  pdb: !* vs_demo_2.pdb
+  box: !* vs_demo_2.box
+  protein_pdbfixer_pdb: !* vs_demo_2.protein_pdbfixer_pdb
+  protein_fix_amides_pdb: !* vs_demo_2.protein_fix_amides_pdb
+  receptor_pdb4amber_pdb: !* vs_demo_2.receptor_pdb4amber_pdb
+  receptor_hydrogens_terminal_pdb: !* vs_demo_2.receptor_hydrogens_terminal_pdb
+  receptor_hydrogens_pdb: !* vs_demo_2.receptor_hydrogens_pdb
+  receptor_rigid_pdbqt: !* vs_demo_2.receptor_rigid_pdbqt
+  config_tag_box: !* vs_demo_2.config_tag_box
+  config_tag_pdb2gmx: !* vs_demo_2.config_tag_pdb2gmx
+  receptor_gro: !* vs_demo_2.receptor_gro
+  receptor_zip: !* vs_demo_2.receptor_zip
+  receptor_xyz: !* vs_demo_2.receptor_xyz
+  txt: !* vs_demo_2.txt
+  ligand_conformers_sdf: !* vs_demo_2.ligand_conformers_sdf
+  mol2: !* vs_demo_2.mol2
+  stderr: !* vs_demo_2.stderr
+  assign_partial_charges_pdb: !* vs_demo_2.assign_partial_charges_pdb
+  batch_pdbqt: !* vs_demo_2.batch_pdbqt
+  log: !* vs_demo_2.log
+  split_pdbqt_pdb: !* vs_demo_2.split_pdbqt_pdb
+  pdbqt: !* vs_demo_2.pdbqt
+  ligand_pdbqt: !* vs_demo_2.ligand_pdbqt
+  receptor_pdbqt: !* vs_demo_2.receptor_pdbqt
+  docking_scores: !* vs_demo_2.docking_scores
+  experimental_binding_data: !* vs_demo_2.experimental_binding_data
+  experimental_dGs: !* vs_demo_2.experimental_dGs
+  gen_topol_params_mol2: !* vs_demo_2.gen_topol_params_mol2
+  gen_topol_params_stderr: !* vs_demo_2.gen_topol_params_stderr
+  python3_mol2_to_mol2_mol2: !* vs_demo_2.python3_mol2_to_mol2_mol2
+  gro: !* vs_demo_2.gro
+  itp: !* vs_demo_2.itp
+  top: !* vs_demo_2.top
+  gen_topol_params_pdb: !* vs_demo_2.gen_topol_params_pdb
+  bash_top_top: !* vs_demo_2.bash_top_top
+  top_zip: !* vs_demo_2.top_zip
+  pose_ligand_xyz: !* vs_demo_2.pose_ligand_xyz
+  append_ligand_top_zip: !* vs_demo_2.append_ligand_top_zip
+  gen_topol_params_structure: !* vs_demo_2.gen_topol_params_structure
+  crd: !* vs_demo_2.crd
+  solvate_gro: !* vs_demo_2.solvate_gro
+  solvate_zip: !* vs_demo_2.solvate_zip
+  tpr: !* vs_demo_2.tpr
+  genion_gro: !* vs_demo_2.genion_gro
+  genion_zip: !* vs_demo_2.genion_zip
+  genion_pdb: !* vs_demo_2.genion_pdb
+  basic_tpr: !* vs_demo_2.basic_tpr
+  trr: !* vs_demo_2.trr
+  edr: !* vs_demo_2.edr
+  stability_log: !* vs_demo_2.stability_log
+  xtc: !* vs_demo_2.xtc
+  cpt: !* vs_demo_2.cpt
+  dhdl: !* vs_demo_2.dhdl
+  basic_crd: !* vs_demo_2.basic_crd
+  energy_min_steep_xvg: !* vs_demo_2.energy_min_steep_xvg
+  cg_tpr: !* vs_demo_2.cg_tpr
+  cg_trr: !* vs_demo_2.cg_trr
+  cg_edr: !* vs_demo_2.cg_edr
+  cg_log: !* vs_demo_2.cg_log
+  cg_xtc: !* vs_demo_2.cg_xtc
+  cg_cpt: !* vs_demo_2.cg_cpt
+  cg_dhdl: !* vs_demo_2.cg_dhdl
+  cg_crd: !* vs_demo_2.cg_crd
+  energy_min_cg_xvg: !* vs_demo_2.energy_min_cg_xvg
+  equil_tpr: !* vs_demo_2.equil_tpr
+  equil_trr: !* vs_demo_2.equil_trr
+  nvt_edr: !* vs_demo_2.nvt_edr
+  equil_log: !* vs_demo_2.equil_log
+  equil_xtc: !* vs_demo_2.equil_xtc
+  equil_cpt: !* vs_demo_2.equil_cpt
+  equil_dhdl: !* vs_demo_2.equil_dhdl
+  equil_crd: !* vs_demo_2.equil_crd
+  temperature_xvg: !* vs_demo_2.temperature_xvg
+  npt_tpr: !* vs_demo_2.npt_tpr
+  npt_trr: !* vs_demo_2.npt_trr
+  npt_edr: !* vs_demo_2.npt_edr
+  npt_log: !* vs_demo_2.npt_log
+  npt_xtc: !* vs_demo_2.npt_xtc
+  npt_cpt: !* vs_demo_2.npt_cpt
+  npt_dhdl: !* vs_demo_2.npt_dhdl
+  npt_gro: !* vs_demo_2.npt_gro
+  density_xvg: !* vs_demo_2.density_xvg
+  config_tag_mdp_prod: !* vs_demo_2.config_tag_mdp_prod
+  prod_tpr: !* vs_demo_2.prod_tpr
+  prod_trr: !* vs_demo_2.prod_trr
+  prod_edr: !* vs_demo_2.prod_edr
+  prod_log: !* vs_demo_2.prod_log
+  prod_xtc: !* vs_demo_2.prod_xtc
+  prod_cpt: !* vs_demo_2.prod_cpt
+  prod_dhdl: !* vs_demo_2.prod_dhdl
+  prod_gro: !* vs_demo_2.prod_gro
+  ndx: !* vs_demo_2.ndx
+  rmsd_equil_ligand_fit_xvg: !* vs_demo_2.rmsd_equil_ligand_fit_xvg
+  rmsd_equil_mainchain_xvg: !* vs_demo_2.rmsd_equil_mainchain_xvg
+  xvg: !* vs_demo_2.xvg
+  analysis_trr: !* vs_demo_2.analysis_trr
+  gmx_rms_nofit_xvg: !* vs_demo_2.gmx_rms_nofit_xvg
+  analysis_final_ndx: !* vs_demo_2.analysis_final_ndx
+  analysis_crd: !* vs_demo_2.analysis_crd
+  str: !* vs_demo_2.str
+  autodock_vina_rescore_pdb: !* vs_demo_2.autodock_vina_rescore_pdb
+  autodock_vina_rescore_mol2: !* vs_demo_2.autodock_vina_rescore_mol2
+  autodock_vina_rescore_stderr: !* vs_demo_2.autodock_vina_rescore_stderr
+  convert_pdbqt_pdb: !* vs_demo_2.convert_pdbqt_pdb
+  select_ligand_pdb: !* vs_demo_2.select_ligand_pdb
+  fix_pdb_atom_column_pdb: !* vs_demo_2.fix_pdb_atom_column_pdb
+  convert_mol2_2_mol2: !* vs_demo_2.convert_mol2_2_mol2
+  convert_mol2_2_stderr: !* vs_demo_2.convert_mol2_2_stderr
+  convert_pdbqt_2_pdb: !* vs_demo_2.convert_pdbqt_2_pdb
+  autodock_vina_rescore_ligand_pdbqt: !* vs_demo_2.autodock_vina_rescore_ligand_pdbqt
+  autodock_vina_rescore_log: !* vs_demo_2.autodock_vina_rescore_log
+  docking_score: !* vs_demo_2.docking_score
+  png: !* vs_demo_2.png

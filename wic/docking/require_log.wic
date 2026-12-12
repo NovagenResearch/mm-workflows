@@ -1,0 +1,15 @@
+workflow: require_log
+inputs:
+  item: Opt(File(text/plain))
+steps:
+  require:
+    match:
+      on: !* item
+      cases:
+        Some:
+          value: !* item
+        'Null':
+          run: missing_log.wic
+    out: !& result
+outputs:
+  value: !* result.value

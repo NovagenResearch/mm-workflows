@@ -1,0 +1,13 @@
+# Source: mm-workflows/cwl_adapters/bash_top.cwl
+tool: bash_top
+container: jakefennick/bash_scripts
+needs:
+  network: true
+inputs:
+  script: String
+  input_top_path: File(edam/format_3880) # EDAM: edam:format_3880
+  output_top_path: String = "system.top" # EDAM: edam:format_2330
+outputs:
+  output_top_path: File(edam/format_3880) = glob("{output_top_path}") # EDAM: edam:format_3880
+stdout: '{output_top_path}'
+command: bash {script} {input_top_path}

@@ -1,25 +1,13 @@
+workflow: topology
+title: Topology
+inputs:
+  complex_vac_pdb: File
 steps:
-# We want to perform vacuum minimization first, before solvation and ionization.
-# NOTE: Gromacs no longer supports non-periodic boundary conditions (!!!),
-# so we must emulate a vacuum by using a very large (1000 Angstrom) box.
-    editconf:
-      in:
-        input_crd_path: !* complex_vac.pdb
-        config: !ii
-          box_type: cubic
-          distance_to_molecule: 100.0
-      out:
-      - output_crd_path: !& complex_box.g96
-
-wic:
-  graphviz:
-    label: Topology
-  steps:
-    (1, pdb2gmx):
-      wic:
-        graphviz:
-          label: 'Generate\nInitial\nTopology'
-    (2, editconf):
-      wic:
-        graphviz:
-          label: 'Initialize\nVacuum Box'
+  editconf:
+    run: ../../wic/tools/editconf.wic
+    in:
+      input_crd_path: !* complex_vac_pdb
+      config: '{"box_type": "cubic", "distance_to_molecule": 100.0}'
+    out: !& editconf
+outputs:
+  crd: !* editconf.output_crd_path

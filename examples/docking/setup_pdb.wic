@@ -1,197 +1,115 @@
+workflow: setup_pdb
+title: Receptor Modeling + Docking + Initial Topology Setup
 inputs:
-  input_pdb_path:
-    type: File
-    format:
-    - edam:format_1476
-  pdb_path:
-    type: string
-    format:
-    - edam:format_1476
-  box_path:
-    type: string
-    format:
-    - edam:format_1476
-  box_buffer:
-    type: float
-  water_type:
-    type: string
-  forcefield:
-    type: string
-
-outputs:
-  pdb_path:
-    type: File
-    format: edam:format_1476
-    outputSource: (6, str_check_add_hydrogens)/output_structure_path
-  box_path:
-    type: File
-    format: edam:format_1476
-    outputSource: box/output_pdb_path
-
+  input_pdb_path: File(chem/pdb) # EDAM: edam:format_1476
+  pdb_path: String # EDAM: edam:format_1476
+  box_path: String # EDAM: edam:format_1476
+  box_buffer: Float
+  water_type: String
+  forcefield: String
 steps:
-  - id: pdb_fixer
+  pdb_fixer:
+    run: ../../wic/tools/pdb_fixer.wic
+    title: Fix Protein Structure
     in:
-      input_pdb_path: input_pdb_path
-      output_pdb_path: !ii protein_pdbfixer.pdb
-      add_atoms: !ii heavy
-      add_residues: !ii True
-      keep_heterogens: !ii none
-    out:
-    - output_pdb_path: !& protein_pdbfixer.pdb
-  - id: fix_amides
+      input_pdb_path: !* input_pdb_path
+      output_pdb_path: protein_pdbfixer.pdb
+      add_atoms: heavy
+      add_residues: true
+      keep_heterogens: none
+    out: !& pdb_fixer
+  fix_amides:
+    run: ../../wic/tools/fix_amides.wic
+    title: Fix Amides
     in:
-      input_pdb_path: !* protein_pdbfixer.pdb
-      output_pdb_path: !ii protein_fix_amides.pdb
-    out:
-    - output_pdb_path: !& protein_fix_amides.pdb
-  #- id: structure_check
-  #  in:
-  #    output_summary_path: !ii structure_check_protein_fix_amides.json
-  # - id: fix_side_chain
-  #   in:
-  #     output_pdb_path: !ii protein_fix_side_chain.pdb
-  - id: pdb4amber_run # NOTE: See comments below w.r.t. pdb2gmx
+      input_pdb_path: !* pdb_fixer.output_pdb_path
+      output_pdb_path: protein_fix_amides.pdb
+    out: !& fix_amides
+  pdb4amber_run:
+    run: ../../wic/tools/pdb4amber_run.wic
+    title: "Fix Residue Names\n(pdb4amber)"
     in:
-      input_pdb_path: !* protein_fix_amides.pdb
-      output_pdb_path: !ii receptor_pdb4amber.pdb
-    out:
-    - output_pdb_path: !& receptor_pdb4amber.pdb
-  - id: str_check_add_hydrogens
-    in: # charges = True outputs in pdbqt format; mode = auto, list, ph (must use ph mode to set ph!)
-      input_structure_path: !* receptor_pdb4amber.pdb
-      config: !ii {"charges": False, "mode": "auto", "ph": 7.4, "list": "", "keep_canonical_resnames": False}
-    out:
-    - output_structure_path: !& receptor_hydrogens_terminal.pdb
-  - id: python3_pdb_to_pdb
+      input_pdb_path: !* fix_amides.output_pdb_path
+      output_pdb_path: receptor_pdb4amber.pdb
+    out: !& pdb4amber_run
+  add_hydrogens:
+    run: ../../wic/tools/str_check_add_hydrogens.wic
+    title: "Add Hydrogen Atoms\nReceptor (no charges)"
     in:
-      script: !ii /remove_terminal_residue_name_prefixes.py  # NOTE: Initial / required
-      input_pdb_path: !* receptor_hydrogens_terminal.pdb
-    out:
-    - output_pdb_path: !& receptor_hydrogens.pdb
-  - id: str_check_add_hydrogens
-    in: # charges = True outputs in pdbqt format; mode = auto, list, ph (must use ph mode to set ph!)
-      input_structure_path: !* receptor_pdb4amber.pdb
-      config: !ii {"charges": True, "mode": "auto", "ph": 7.4, "list": "", "keep_canonical_resnames": False}
-      # output_structure_path: !ii pdb.pdbqt
-      output_structure_path: pdb_path
-    # out:
-    # - output_structure_path: !& pdb.pdbqt
-  - id: convert_pdbqt
+      input_structure_path: !* pdb4amber_run.output_pdb_path
+      config: '{"charges": false, "keep_canonical_resnames": false, "list": "", "mode": "auto", "ph": 7.4}'
+    out: !& add_hydrogens
+  python3_pdb_to_pdb:
+    run: ../../wic/tools/python3_pdb_to_pdb.wic
+    title: "Fix Terminal\nResidue Names"
     in:
-      input_path: !* receptor_pdb4amber.pdb
-      # NOTE: Use the following pdbqt format-specific write options (see `obabel -Hpdbqt`):
-      # r  Output as a rigid molecule (i.e. no branches or torsion tree)
-      # Receptors *can* be flexible in autodock, but it is more complicated
-      # than for ligands, so for now make receptors rigid.
-      arg1: !ii -xr
-    out:
-    - output_pdb_path: !& receptor_rigid.pdbqt
-
-# Docking setup
-  - id: config_tag_box
+      script: /remove_terminal_residue_name_prefixes.py
+      input_pdb_path: !* add_hydrogens.output_structure_path
+    out: !& python3_pdb_to_pdb
+  prepare_receptor:
+    run: ../../wic/tools/str_check_add_hydrogens.wic
+    title: "Add Hydrogen Atoms\nReceptor (w/ charges)"
     in:
-      offset: box_buffer
-    out:
-    - output_config_string: !& config_tag_box
-  - id: box
+      input_structure_path: !* pdb4amber_run.output_pdb_path
+      output_structure_path: !* pdb_path
+      config: '{"charges": true, "keep_canonical_resnames": false, "list": "", "mode": "auto", "ph": 7.4}'
+    out: !& prepare_receptor
+  convert_pdbqt:
+    run: ../../wic/tools/convert_pdbqt.wic
+    title: "Convert Receptor\npdb to pdbqt"
     in:
-      input_pdb_path: !* receptor_pdb4amber.pdb # pdb, not pdbqt
-      # output_pdb_path: !ii box.pdb
-      output_pdb_path: box_path
-      config: !* config_tag_box
-      #config: !ii {"offset": "20"} # Default of 2 Angstroms can cause autodock to not find any solutions.
-    # out:
-    # - output_pdb_path: !& box.pdb
-
-# Molecular Dynamics setup
-#  - id: leap_gen_top
-  - id: config_tag_pdb2gmx
+      input_path: !* pdb4amber_run.output_pdb_path
+      arg1: -xr
+    out: !& convert_pdbqt
+  config_tag_box:
+    run: ../../wic/tools/config_tag_box.wic
+    title: "Specify Bounding\nBox Buffer"
     in:
-      water_type: water_type #spce
-      forcefield: forcefield #amber99sb-ildn
-      ignh: !ii True
-# NOTE: Setting ignh to True removes all existing hydrogens, and adds new
-# hydrogens based on residue templates. This can cause problems for titratable
-# residues such as Cysteine, Histidine, etc. In other words, if your pdb file
-# contains residues named CYS which are actually in the CYX protonation state,
-# pdb2gmx will fail to add the extra hydrogen atom! This is a problem because
-# if you try to do a good job and explicitly add hydrogens beforehand (using
-# e.g. str_check_add_hydrogens, babel_add_hydrogens, reduce_add_hydrogens, etc)
-# they may use different heuristics and correctly add the hydrogen atom. Thus,
-# the number of atoms in the coordinate and topology files will not be the same!
-# The solution is to call pdb4amber first, which will fix the residue names.
-      merge: !ii False
-    out:
-    - output_config_string: !& config_tag_pdb2gmx
-  - id: pdb2gmx
+      offset: !* box_buffer
+    out: !& config_tag_box
+  box:
+    run: ../../wic/tools/box.wic
+    title: "Get Receptor\nBounding Box"
     in:
-      input_pdb_path: !* receptor_hydrogens.pdb
-      output_crd_path: !ii receptor.gro # See comment below!
-      # Also note that using .g96 format does NOT sort the atoms (within each
-      # residue) in the crd file, but atoms in the top file are always sorted.
-      # Thus, grompp will warn you that the atom names do not match:
-      # "Warning: atom name nnn in *.top and *.g96 does not match"
-      config: !* config_tag_pdb2gmx
-    out:
-    - output_crd_path: !& receptor.gro # See comment above!
-    - output_top_zip_path: !& receptor.zip
-  - id: convert_xyz
+      input_pdb_path: !* pdb4amber_run.output_pdb_path
+      output_pdb_path: !* box_path
+      config: !* config_tag_box.output_config_string
+    out: !& box
+  config_tag_pdb2gmx:
+    run: ../../wic/tools/config_tag_pdb2gmx.wic
+    title: "Configure Forcefield\nOptions"
     in:
-      input_path: !* receptor.gro
-      output_xyz_path: !ii receptor.xyz
-    out:
-    - output_xyz_path: !& receptor.xyz
-
-wic:
-  graphviz:
-    label: Receptor Modeling + Docking + Initial Topology Setup
-  steps:
-    (1, pdb_fixer):
-      wic:
-        graphviz:
-          label: Fix Protein Structure
-    (2, fix_amides):
-      wic:
-        graphviz:
-          label: 'Fix Amides'
-
-    (3, pdb4amber_run):
-      wic:
-        graphviz:
-          label: Fix Residue Names\n(pdb4amber)
-    (4, str_check_add_hydrogens):
-      wic:
-        graphviz:
-          label: Add Hydrogen Atoms\nReceptor (no charges)
-    (5, python3_pdb_to_pdb):
-      wic:
-        graphviz:
-          label: Fix Terminal\nResidue Names
-    (6, str_check_add_hydrogens):
-      wic:
-        graphviz:
-          label: Add Hydrogen Atoms\nReceptor (w/ charges)
-    (7, convert_pdbqt):
-      wic:
-        graphviz:
-          label: Convert Receptor\npdb to pdbqt
-    (8, config_tag_box):
-      wic:
-        graphviz:
-          label: Specify Bounding\nBox Buffer
-    (9, box):
-      wic:
-        graphviz:
-          label: Get Receptor\nBounding Box
-    (10, config_tag_pdb2gmx):
-      wic:
-        graphviz:
-          label: Configure Forcefield\nOptions
-    (11, pdb2gmx):
-      wic:
-        graphviz:
-          label: Generate Initial\nReceptor Topology
-    (12, convert_xyz):
-      wic:
-        graphviz:
-          label: Convert Receptor\ngro to xyz
+      water_type: !* water_type
+      forcefield: !* forcefield
+      ignh: true
+      merge: false
+    out: !& config_tag_pdb2gmx
+  pdb2gmx:
+    run: ../../wic/tools/pdb2gmx.wic
+    title: "Generate Initial\nReceptor Topology"
+    in:
+      input_pdb_path: !* python3_pdb_to_pdb.output_pdb_path
+      output_crd_path: receptor.gro
+      config: !* config_tag_pdb2gmx.output_config_string
+    out: !& pdb2gmx
+  convert_xyz:
+    run: ../../wic/tools/convert_xyz.wic
+    title: "Convert Receptor\ngro to xyz"
+    in:
+      input_path: !* pdb2gmx.output_crd_path
+      output_xyz_path: receptor.xyz
+    out: !& convert_xyz
+outputs:
+  pdb_path: !* prepare_receptor.output_structure_path # EDAM: edam:format_1476
+  box_path: !* box.output_pdb_path # EDAM: edam:format_1476
+  protein_pdbfixer_pdb: !* pdb_fixer.output_pdb_path
+  protein_fix_amides_pdb: !* fix_amides.output_pdb_path
+  receptor_pdb4amber_pdb: !* pdb4amber_run.output_pdb_path
+  receptor_hydrogens_terminal_pdb: !* add_hydrogens.output_structure_path
+  receptor_hydrogens_pdb: !* python3_pdb_to_pdb.output_pdb_path
+  receptor_rigid_pdbqt: !* convert_pdbqt.output_pdb_path
+  config_tag_box: !* config_tag_box.output_config_string
+  config_tag_pdb2gmx: !* config_tag_pdb2gmx.output_config_string
+  receptor_gro: !* pdb2gmx.output_crd_path
+  receptor_zip: !* pdb2gmx.output_top_zip_path
+  receptor_xyz: !* convert_xyz.output_xyz_path

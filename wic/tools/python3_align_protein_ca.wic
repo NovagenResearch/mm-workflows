@@ -1,0 +1,13 @@
+# Source: mm-workflows/cwl_adapters/python3_align_protein_ca.cwl
+tool: python3_align_protein_ca
+container: jakefennick/align_protein_ca_mda
+needs:
+  network: true
+inputs:
+  script: String
+  input_gro_path: File(edam/format_2033) # EDAM: edam:format_2033
+  input_trr_path: File(edam/format_3910) # EDAM: edam:format_3910
+  output_trr_path: String = "system.trr" # EDAM: edam:format_3910
+outputs:
+  output_trr_path: File(edam/format_3910) = glob("{output_trr_path}") # EDAM: edam:format_3910
+command: python3 {script} {input_gro_path} {input_trr_path} {output_trr_path}

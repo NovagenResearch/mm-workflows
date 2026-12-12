@@ -1,83 +1,146 @@
+workflow: elm
 steps:
-  download_pdb.wic:
+  download_pdb:
+    run: ../../wic/gromacs/download_pdb.wic
+    title: "Molecular\nModeling"
     in:
-      #pdb_id: !ii 1r4l # ACE2
-      #pdb_id: !ii 1ntp # trypsin
-      pdb_id: !ii 1uao # chignolin (for speed)
-  setup_pdb.wic:
+      pdb_id: 1uao
+    out: !& download_pdb
+  setup_pdb:
+    run: setup_pdb.wic
+    title: Receptor Modeling + Docking + Initial Topology Setup
     in:
-      input_pdb_path: !* protein.pdb
-      pdb_path: !ii pdb.pdbqt
-      box_path: !ii box.pdb
-      box_buffer: !ii 20 # Angstroms
-      water_type: !ii spce
-      forcefield: !ii amber99sb-ildn
-    out:
-    - pdb_path: !& pdb.pdbqt
-    - box_path: !& box.pdb
+      input_pdb_path: !* download_pdb.protein_pdb
+      pdb_path: pdb.pdbqt
+      box_path: box.pdb
+      box_buffer: 20.0
+      water_type: spce
+      forcefield: amber99sb-ildn
+    out: !& setup_pdb
   download_ligand_database:
-    in:
-      database: !ii /NCIOpen.sdf
+    run: ../../wic/tools/download_ligand_database.wic
+    out: !& download_ligand_database
   extract_molecules_sdf:
+    run: ../../wic/tools/extract_molecules_sdf.wic
+    title: "Choose Ligands from\nCheminformatics Database"
     in:
-      first_molecule: !ii 1
-      last_molecule: !ii 1
-    # out:
-    # - output_sdf_path: !& ligands.sdf
-# NOTE: We need to extract the models first, before splitting them into separate files.
-# If we try to do both simultaneously, obabel ignores -f and -l and outputs ALL models.
+      input_path: !* download_ligand_database.output_sdf_path
+    out: !& extract_molecules_sdf
   split_sdf:
-#    in:
-#      input_path: !* ligands.sdf
-    out:
-    - output_sdf_path: !& ligand.sdf # Array type
-  docking_stability.wic:
-    scatter: [sdf_path]
+    run: ../../wic/tools/split_sdf.wic
+    title: "Split Ligands into\nSeparate Files"
     in:
-      # NOTE: sdf_path is currently only necessary
-      # due to a limitation of the inlineing implementation.
-      sdf_path: !* ligand.sdf
-# NOTE: Do not add scattering arguments here, add them to the wic: metadata annotations.
-# (We want this information at the call site, not inserted within the subworkflow.)
-
-wic:
-  steps:
-    (1, download_pdb.wic):
-      wic:
-        inlineable: False
-    (2, setup_pdb.wic):
-      wic:
-        inlineable: True
-    (4, extract_molecules_sdf):
-      wic:
-        graphviz:
-          label: Choose Ligands from\nCheminformatics Database
-    (5, split_sdf):
-      wic:
-        graphviz:
-          label: Split Ligands into\nSeparate Files
-    (6, docking_stability.wic):
-      wic:
-        # Scattering changes the input/output types and thus creates a barrier to inlineing.
-        inlineable: False
-
-# Beware 0 vs 1 -based indexing! JavaScript (and thus CWL) uses 0-based indices.
-# If you accidentally use 1-based indices, the last array access will be out of
-# bounds and return null, which causes the following nasty error message:
-
-# Cannot make job: Expression evaluation error:
-# Expecting value: line 1 column 1 (char 0)
-# script was:
-# ...
-#     "index": 2
-# };
-# var self = [
-# ...
-# ];
-# var runtime = {
-#     "tmpdir": null,
-#     "outdir": null
-# };
-# (function(){return ((self[inputs.__index__]));})()
-# stdout was: 'undefined'
-# stderr was: ''
+      input_path: !* extract_molecules_sdf.output_sdf_path
+    out: !& split_sdf
+  docking_stability:
+    run: docking_stability.wic
+    each:
+      sdf_path: !* split_sdf.output_sdf_path
+    title: Docking + MD Stability Analysis
+    in:
+      pdb_pdbqt: !* setup_pdb.pdb_path
+      box_pdb: !* setup_pdb.box_path
+      receptor_zip: !* setup_pdb.receptor_zip
+      receptor_xyz: !* setup_pdb.receptor_xyz
+    out: !& docking_stability
+outputs:
+  pdb_id_str: !* download_pdb.pdb_id_str
+  protein_models_pdb: !* download_pdb.protein_models_pdb
+  structure: !* download_pdb.structure
+  protein_pdb: !* download_pdb.protein_pdb
+  pdb: !* setup_pdb.pdb_path
+  box: !* setup_pdb.box_path
+  protein_pdbfixer_pdb: !* setup_pdb.protein_pdbfixer_pdb
+  protein_fix_amides_pdb: !* setup_pdb.protein_fix_amides_pdb
+  receptor_pdb4amber_pdb: !* setup_pdb.receptor_pdb4amber_pdb
+  receptor_hydrogens_terminal_pdb: !* setup_pdb.receptor_hydrogens_terminal_pdb
+  receptor_hydrogens_pdb: !* setup_pdb.receptor_hydrogens_pdb
+  receptor_rigid_pdbqt: !* setup_pdb.receptor_rigid_pdbqt
+  config_tag_box: !* setup_pdb.config_tag_box
+  config_tag_pdb2gmx: !* setup_pdb.config_tag_pdb2gmx
+  receptor_gro: !* setup_pdb.receptor_gro
+  receptor_zip: !* setup_pdb.receptor_zip
+  receptor_xyz: !* setup_pdb.receptor_xyz
+  sdf: !* download_ligand_database.output_sdf_path
+  extract_molecules_sdf_sdf: !* extract_molecules_sdf.output_sdf_path
+  split_sdf_sdf: !* split_sdf.output_sdf_path
+  docking_stability_sdf: !* docking_stability.sdf
+  mol2: !* docking_stability.mol2
+  stderr: !* docking_stability.stderr
+  python3_mol2_to_mol2_mol2: !* docking_stability.python3_mol2_to_mol2_mol2
+  gro: !* docking_stability.gro
+  itp: !* docking_stability.itp
+  top: !* docking_stability.top
+  docking_stability_pdb: !* docking_stability.pdb
+  bash_top_top: !* docking_stability.bash_top_top
+  top_zip: !* docking_stability.top_zip
+  convert_ligand_mol2_to_pdbqt_obabel_pdb: !* docking_stability.convert_ligand_mol2_to_pdbqt_obabel_pdb
+  ligand_flex_pdbqt: !* docking_stability.ligand_flex_pdbqt
+  ligand_rigid_pdbqt: !* docking_stability.ligand_rigid_pdbqt
+  pdbqt: !* docking_stability.pdbqt
+  log: !* docking_stability.log
+  pose_ligand_pdbqt: !* docking_stability.pose_ligand_pdbqt
+  pose_ligand_xyz: !* docking_stability.pose_ligand_xyz
+  append_ligand_top_zip: !* docking_stability.append_ligand_top_zip
+  docking_stability_structure: !* docking_stability.structure
+  crd: !* docking_stability.crd
+  solvate_gro: !* docking_stability.solvate_gro
+  solvate_zip: !* docking_stability.solvate_zip
+  tpr: !* docking_stability.tpr
+  genion_gro: !* docking_stability.genion_gro
+  genion_zip: !* docking_stability.genion_zip
+  genion_pdb: !* docking_stability.genion_pdb
+  basic_tpr: !* docking_stability.basic_tpr
+  trr: !* docking_stability.trr
+  edr: !* docking_stability.edr
+  stability_log: !* docking_stability.stability_log
+  xtc: !* docking_stability.xtc
+  cpt: !* docking_stability.cpt
+  dhdl: !* docking_stability.dhdl
+  basic_crd: !* docking_stability.basic_crd
+  energy_min_steep_xvg: !* docking_stability.energy_min_steep_xvg
+  cg_tpr: !* docking_stability.cg_tpr
+  cg_trr: !* docking_stability.cg_trr
+  cg_edr: !* docking_stability.cg_edr
+  cg_log: !* docking_stability.cg_log
+  cg_xtc: !* docking_stability.cg_xtc
+  cg_cpt: !* docking_stability.cg_cpt
+  cg_dhdl: !* docking_stability.cg_dhdl
+  cg_crd: !* docking_stability.cg_crd
+  energy_min_cg_xvg: !* docking_stability.energy_min_cg_xvg
+  equil_tpr: !* docking_stability.equil_tpr
+  equil_trr: !* docking_stability.equil_trr
+  nvt_edr: !* docking_stability.nvt_edr
+  equil_log: !* docking_stability.equil_log
+  equil_xtc: !* docking_stability.equil_xtc
+  equil_cpt: !* docking_stability.equil_cpt
+  equil_dhdl: !* docking_stability.equil_dhdl
+  equil_crd: !* docking_stability.equil_crd
+  temperature_xvg: !* docking_stability.temperature_xvg
+  npt_tpr: !* docking_stability.npt_tpr
+  npt_trr: !* docking_stability.npt_trr
+  npt_edr: !* docking_stability.npt_edr
+  npt_log: !* docking_stability.npt_log
+  npt_xtc: !* docking_stability.npt_xtc
+  npt_cpt: !* docking_stability.npt_cpt
+  npt_dhdl: !* docking_stability.npt_dhdl
+  npt_gro: !* docking_stability.npt_gro
+  density_xvg: !* docking_stability.density_xvg
+  config_tag_mdp_prod: !* docking_stability.config_tag_mdp_prod
+  prod_tpr: !* docking_stability.prod_tpr
+  prod_trr: !* docking_stability.prod_trr
+  prod_edr: !* docking_stability.prod_edr
+  prod_log: !* docking_stability.prod_log
+  prod_xtc: !* docking_stability.prod_xtc
+  prod_cpt: !* docking_stability.prod_cpt
+  prod_dhdl: !* docking_stability.prod_dhdl
+  prod_gro: !* docking_stability.prod_gro
+  ndx: !* docking_stability.ndx
+  rmsd_equil_ligand_fit_xvg: !* docking_stability.rmsd_equil_ligand_fit_xvg
+  rmsd_equil_mainchain_xvg: !* docking_stability.rmsd_equil_mainchain_xvg
+  xvg: !* docking_stability.xvg
+  analysis_trr: !* docking_stability.analysis_trr
+  gmx_rms_nofit_xvg: !* docking_stability.gmx_rms_nofit_xvg
+  solute_ndx: !* docking_stability.solute_ndx
+  analysis_crd: !* docking_stability.analysis_crd
+  prod_pdb: !* docking_stability.prod_pdb

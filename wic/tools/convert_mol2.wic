@@ -1,0 +1,17 @@
+# Source: mm-workflows/cwl_adapters/convert_mol2.cwl
+tool: convert_mol2
+container: quay.io/biocontainers/biobb_chemistry:4.0.0--pyhdfd78af_1
+needs:
+  network: true
+inputs:
+  first_molecule: Opt(String) # EDAM: edam:format_2330
+  last_molecule: Opt(String) # EDAM: edam:format_2330
+  input_path: File # EDAM: edam:format_1637, edam:format_1476, edam:format_1929, edam:format_2033, edam:format_3878, edam:format_2030, edam:format_1477, edam:format_3815, edam:format_3816, edam:format_3603, edam:format_3814, edam:format_1196, edam:format_2332, edam:format_3875
+  output_mol2_path: String = "system.mol2" # EDAM: edam:format_3816
+  arg1: Opt(String) # EDAM: edam:format_2330
+outputs:
+  output_mol2_path: File(chem/mol2) = glob("{output_mol2_path}") # EDAM: edam:format_3816
+  stderr: File = glob("stderr")
+stderr: stderr
+command: 'obabel {input_path} -o mol2 -O {output_mol2_path} -xu {first_molecule: -f {first_molecule}} {last_molecule: -l {last_molecule}}
+  {arg1: {arg1}}'

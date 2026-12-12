@@ -1,0 +1,11 @@
+# Source: mm-workflows/cwl_adapters/file_format_conversions/zip_top.cwl
+tool: zip_top
+needs:
+  network: true
+inputs:
+  input_top_path: File(edam/format_3880) # EDAM: edam:format_3880
+  input_itp_path: Opt(File(edam/format_3883)) # EDAM: edam:format_3883
+  output_top_zip_path: String = "system.zip" # EDAM: edam:format_2330
+outputs:
+  output_top_zip_path: File(edam/format_3987) = glob("{output_top_zip_path}") # EDAM: edam:format_3987
+command: 'zip -j {output_top_zip_path} {input_top_path} {input_itp_path: {input_itp_path}}'

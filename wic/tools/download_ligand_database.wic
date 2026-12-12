@@ -1,0 +1,9 @@
+# Source: mm-workflows/cwl_adapters/download_ligand_database.cwl
+tool: download_ligand_database
+container: jakefennick/data
+inputs:
+  database_name: String = "NCIOpen.sdf"
+command: cp /{database_name} .
+stdout: stdout
+outputs:
+  output_sdf_path: File(chem/sdf) = glob("{database_name}") # EDAM: edam:format_3814

@@ -37,7 +37,7 @@ This will override the default implementation of `gromacs` and use `amber`. This
 
 ## Subinterpreters
 
-A portion of [`examples/gromacs/nvt.wic`](https://github.com/PolusAI/mm-workflows/blob/main/examples/gromacs/nvt.wic) in `mm-workflows` is shown below. You can see that the `in:` tag of gmx_energy is identical to the `config:` tag of cwl_subinterpreter. This currently needs to be manually copy & pasted (and indented), but it should be possible to automatically do this in the future.
+A portion of [`examples/gromacs/nvt.wic`](https://github.com/PolusAI/mm-workflows/blob/a40e5af657299551cf02ce9de423a9f100194454/examples/gromacs/nvt.wic) in `mm-workflows` is shown below. You can see that the `in:` tag of gmx_energy is identical to the `config:` tag of cwl_subinterpreter. This currently needs to be manually copy & pasted (and indented), but it should be possible to automatically do this in the future.
 
 ```yaml
 ...
@@ -90,11 +90,11 @@ timeseriesplots cachedir <pat1> <pat2> <...>
 
 This example shows how we can recursively pass in parameters / recursively overload metadata.
 
-Suppose we want to do a very careful minimization, first in vacuum and then in solvent (i.e. [`examples/gromacs/setup_vac_min.wic`](https://github.com/PolusAI/mm-workflows/blob/main/examples/gromacs/setup_vac_min.wic) in `mm-workflows`). We would like to re-use the abstract minimization protocol from `min.wic`. However, our stability analysis requires an explicit edge definition from the final minimized coordinates (i.e. in solvent). If we try to simply add `- output_tpr_path: !& min.tpr` directly to `min.wic`, there will be duplicate definitions! This is not allowed (it will generate an exception).
+Suppose we want to do a very careful minimization, first in vacuum and then in solvent (i.e. [`examples/gromacs/setup_vac_min.wic`](https://github.com/PolusAI/mm-workflows/blob/a40e5af657299551cf02ce9de423a9f100194454/examples/gromacs/setup_vac_min.wic) in `mm-workflows`). We would like to re-use the abstract minimization protocol from `min.wic`. However, our stability analysis requires an explicit edge definition from the final minimized coordinates (i.e. in solvent). If we try to simply add `- output_tpr_path: !& min.tpr` directly to `min.wic`, there will be duplicate definitions! This is not allowed (it will generate an exception).
 
 The solution is to pass in this parameter to only the second instance of `min.wic`.
 
-A portion of [`examples/gromacs/basic.wic`](https://github.com/PolusAI/mm-workflows/blob/main/examples/gromacs/basic.wic) is shown below.
+A portion of [`examples/gromacs/basic.wic`](https://github.com/PolusAI/mm-workflows/blob/a40e5af657299551cf02ce9de423a9f100194454/examples/gromacs/basic.wic) is shown below.
 
 ```yaml
 ...

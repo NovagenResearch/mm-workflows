@@ -1,67 +1,51 @@
+workflow: ligand_modeling_docking
+title: "Perform Ligand\nModeling & Docking"
 inputs:
-  sdf_path:
-    type: File
-    format:
-    - edam:format_3814
-
+  sdf_path: File(chem/sdf) # EDAM: edam:format_3814
+  pdb_pdbqt: File(chem/pdb)
+  box_pdb: File(chem/pdb)
 steps:
-# Ligand
-# NOTE: Searching for conformers tends to cause the ligand to curl up into a ball.
-# Although this lowers its energy in isolation, the decreased surface area tends
-# to weaken the binding free energy! (as reported by autodock vina)
-    flc.wic:
-      in:
-        sdf_path: sdf_path
-#    minimize_ligand_only.wic:
-#      in:
-#        sdf_path: sdf_path
-
-# NOTE: We converted to mol2 format above because it allows explicit charges.
-# Thus, if we only infer charges once and then preserve them, we don't have to
-# worry about using different charges in autodock vs molecular dynamics.
-# It also stores explicit bond order info, so the topology will be identical.
-# (Also note that we did NOT convert to pdb and then to pdbqt, because that loses both!)
-
-# NOTE: Rename all residues to MOL before calling acpypye. Otherwise, acpype crashes with:
-# "ERROR: more than one residue detected '{'UNL', 'MOL'}'"
-    python3_mol2_to_mol2:
-      in:
-        script: !ii /rename_residues_mol.py # NOTE: Initial / required
-        input_mol2_path: !* ligand_min.mol2
-      out:
-      - output_mol2_path: !& conformer.mol2
-
-# Docking
-    convert_ligand_mol2_to_pdbqt_obabel.wic:
-#    convert_ligand_mol2_to_pdbqt_mdanalysis.wic: # generates ligand_rigid.pdbqt only
-    autodock_vina_run:
-      in:
-        input_ligand_pdbqt_path: !* ligand_flex.pdbqt
-        #input_ligand_pdbqt_path: !* ligand_rigid.pdbqt
-        input_receptor_pdbqt_path: !* pdb.pdbqt
-        input_box_path: !* box.pdb
-      out:
-#      - output_pdbqt_path: !& poses_ligand.pdbqt
-      - output_log_path: !& vina.log
-    split_pdbqt:
-#      in:
-#        input_path: !* poses_ligand.pdbqt # Scalar type
-      out:
-      - output_pdb_path: !& ligand_nested_split.pdbqt
-
-wic:
-  graphviz:
-    label: Perform Ligand\nModeling & Docking
-  steps:
-    (2, python3_mol2_to_mol2):
-      wic:
-        graphviz:
-          label: Rename Residues\nto MOL
-    (4, autodock_vina_run):
-      wic:
-        graphviz:
-          label: Docking
-    (5, split_pdbqt):
-      wic:
-        graphviz:
-          label: Extract Docking\nPoses
+  flc:
+    run: flc.wic
+    title: "Find Ligand\nConformers"
+    in:
+      sdf_path: !* sdf_path
+    out: !& flc
+  python3_mol2_to_mol2:
+    run: ../../wic/tools/python3_mol2_to_mol2.wic
+    title: "Rename Residues\nto MOL"
+    in:
+      script: /rename_residues_mol.py
+      input_mol2_path: !* flc.mol2
+    out: !& python3_mol2_to_mol2
+  convert_ligand_mol2_to_pdbqt_obabel:
+    run: convert_ligand_mol2_to_pdbqt_obabel.wic
+    title: "Convert Ligand\nmol2 to Autodock pdbqt"
+    in:
+      conformer_mol2: !* python3_mol2_to_mol2.output_mol2_path
+    out: !& convert_ligand_mol2_to_pdbqt_obabel
+  autodock_vina_run:
+    run: ../../wic/tools/autodock_vina_run.wic
+    title: Docking
+    in:
+      input_ligand_pdbqt_path: !* convert_ligand_mol2_to_pdbqt_obabel.ligand_flex_pdbqt
+      input_receptor_pdbqt_path: !* pdb_pdbqt
+      input_box_path: !* box_pdb
+    out: !& autodock_vina_run
+  split_pdbqt:
+    run: ../../wic/tools/split_pdbqt.wic
+    title: "Extract Docking\nPoses"
+    in:
+      input_path: !* autodock_vina_run.output_pdbqt_path
+    out: !& split_pdbqt
+outputs:
+  sdf: !* flc.sdf
+  mol2: !* flc.mol2
+  stderr: !* flc.stderr
+  python3_mol2_to_mol2_mol2: !* python3_mol2_to_mol2.output_mol2_path
+  pdb: !* convert_ligand_mol2_to_pdbqt_obabel.pdb
+  ligand_flex_pdbqt: !* convert_ligand_mol2_to_pdbqt_obabel.ligand_flex_pdbqt
+  ligand_rigid_pdbqt: !* convert_ligand_mol2_to_pdbqt_obabel.ligand_rigid_pdbqt
+  pdbqt: !* autodock_vina_run.output_pdbqt_path
+  log: !* autodock_vina_run.output_log_path
+  split_pdbqt_pdb: !* split_pdbqt.output_pdb_path

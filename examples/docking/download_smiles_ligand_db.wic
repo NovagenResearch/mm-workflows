@@ -1,52 +1,34 @@
+workflow: download_smiles_ligand_db
+title: "Download Smiles\nLigand Database"
 inputs:
-  path:
-    type: string
-  query:
-    type: string
-  max_row:
-    type: int
-  smiles_column:
-    type: string
-  binding_data_column:
-    type: string
-  convert_Kd_dG:
-    type: boolean
-  output_txt_path:
-    type: string
-
-outputs:
-  output_txt_path:
-    type: File
-    format: edam:format_2330
-    outputSource: generate_conformers/output_txt_path
-
+  path: String
+  query: String
+  max_row: Int
+  smiles_column: String
+  binding_data_column: String
+  convert_Kd_dG: Bool
+  output_txt_path: String
 steps:
   wget_xlsx:
+    run: ../../wic/tools/wget_xlsx.wic
+    title: Download Excel File
     in:
-      url: path
+      url: !* path
+    out: !& wget_xlsx
   generate_conformers:
+    run: ../../cwl_adapters/generate_conformers.cwl
+    title: "Query Spreadsheet\nGenerate Conformers"
     in:
-      #input_excel_path: # inferred
-      # query syntax: `column name` 'column value'
-      query: query #"`Standard Type` == 'Kd' and `duplicate-type-classifier` == 'unique'"
-      max_row: max_row #1 #25 # Use 1 for CI
-      smiles_column: smiles_column #SMILES
-      binding_data_column: binding_data_column #Standard Value
-      convert_Kd_dG: convert_Kd_dG #'True'
-      output_txt_path: output_txt_path
-      output_sdf_path: !ii ligand_conformers.sdf
-    out:
-    - output_sdf_path: !& ligand_conformers.sdf
-
-wic:
-  graphviz:
-    label: Download Smiles\nLigand Database
-  steps:
-    (1, wget_xlsx):
-      wic:
-        graphviz:
-          label: Download Excel File
-    (2, generate_conformers):
-      wic:
-        graphviz:
-          label: Query Spreadsheet\nGenerate Conformers
+      input_excel_path: !* wget_xlsx.output_xlsx_path
+      query: !* query
+      output_txt_path: !* output_txt_path
+      output_sdf_path: ligand_conformers.sdf
+      min_row: null
+      max_row: !* max_row
+      smiles_column: !* smiles_column
+      binding_data_column: !* binding_data_column
+      convert_Kd_dG: !* convert_Kd_dG
+    out: !& generate_conformers
+outputs:
+  output_txt_path: !* generate_conformers.output_txt_path # EDAM: edam:format_2330
+  ligand_conformers_sdf: !* generate_conformers.output_sdf_path

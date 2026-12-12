@@ -1,16 +1,18 @@
 workflow: analysis_final_steps
-title: "Final Analysis"
+title: Final Analysis
 inputs:
   min_tpr: File
   prod_gro: File
   prod_tpr: File
+  index_config: 'String = "{\"selection\": \"group Protein\"}"'
+  image_config: 'String = "{\"center_selection\": \"Protein\", \"fit_selection\": \"Protein\", \"output_selection\": \"Protein\"}"'
 steps:
   gmxselect:
     run: ../tools/gmxselect.wic
-    title: "Select Atom Indices"
+    title: Select Atom Indices
     in:
       input_structure_path: !* min_tpr
-      config: '{"selection": "group Protein"}'
+      config: !* index_config
     out: !& gmxselect
   gmx_image:
     run: ../tools/gmx_image.wic
@@ -19,7 +21,7 @@ steps:
       input_crd_path: !* prod_gro
       input_top_path: !* prod_tpr
       input_index_path: !* gmxselect.output_ndx_path
-      config: '{"center_selection": "Protein", "fit_selection": "Protein", "output_selection": "Protein"}'
+      config: !* image_config
     out: !& gmx_image
   gmx_trjconv_str:
     run: ../tools/gmx_trjconv_str.wic

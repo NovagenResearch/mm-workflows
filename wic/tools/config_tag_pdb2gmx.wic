@@ -1,0 +1,21 @@
+# Source: mm-workflows/cwl_adapters/config_tag/config_tag_pdb2gmx.cwl
+tool: config_tag_pdb2gmx
+inputs:
+  water_type: String # EDAM: edam:format_2330
+  forcefield: String # EDAM: edam:format_2330
+  ignh: Bool # EDAM: edam:format_2330
+  merge: Bool # EDAM: edam:format_2330
+container: node:22-alpine
+outputs:
+  output_config_string: String = text(stdout)
+env:
+  WATER_TYPE: '{water_type}'
+  FORCEFIELD: '{forcefield}'
+  IGNH: '{ignh}'
+  MERGE: '{merge}'
+script:
+  interp:
+  - node
+  body: |
+    const e = process.env;
+    process.stdout.write(JSON.stringify({water_type: e.WATER_TYPE, force_field: e.FORCEFIELD, ignh: e.IGNH === "true", merge: e.MERGE === "true"}));

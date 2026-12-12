@@ -1,0 +1,15 @@
+# Source: biobb_adapters/biobb_adapters/cwl/biobb_gromacs/append_ligand.cwl
+tool: append_ligand
+container: quay.io/biocontainers/biobb_gromacs:4.1.1--pyhdfd78af_0
+needs:
+  network: true
+inputs:
+  input_top_zip_path: File(edam/format_3987) # EDAM: edam:format_3987
+  input_itp_path: File(edam/format_3883) # EDAM: edam:format_3883
+  output_top_zip_path: String = "system.zip" # EDAM: edam:format_3987
+  input_posres_itp_path: Opt(File(edam/format_3883)) # EDAM: edam:format_3883
+  config: Opt(String)
+outputs:
+  output_top_zip_path: File(edam/format_3987) = glob("{output_top_zip_path}") # EDAM: edam:format_3987
+command: 'append_ligand {config: --config {config}} {input_posres_itp_path: --input_posres_itp_path {input_posres_itp_path}} --input_top_zip_path
+  {input_top_zip_path} --input_itp_path {input_itp_path} --output_top_zip_path {output_top_zip_path}'

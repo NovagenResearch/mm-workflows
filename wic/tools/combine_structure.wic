@@ -1,0 +1,13 @@
+# Source: mm-workflows/cwl_adapters/combine_structure.cwl
+tool: combine_structure
+container: ndonyapour/combine_structure
+needs:
+  network: true
+inputs:
+  input_structure1: File(edam/format_3877) # EDAM: edam:format_3877
+  input_structure2: File(edam/format_3877) # EDAM: edam:format_3877
+  output_structure_path: String = "system.pdb" # EDAM: edam:format_1476
+outputs:
+  output_structure_path: File(chem/pdb) = glob("{output_structure_path}") # EDAM: edam:format_1476
+command: python /combine_structure.py --input_structure1 {input_structure1} --input_structure2 {input_structure2}
+  --output_structure_path {output_structure_path}

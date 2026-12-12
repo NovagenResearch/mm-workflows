@@ -1,0 +1,11 @@
+workflow: missing_log
+inputs:
+  missing: Any = null
+steps:
+  require:
+    unbox:
+      value: !* missing
+      as: File(text/plain)
+    out: !& result
+outputs:
+  value: !* result

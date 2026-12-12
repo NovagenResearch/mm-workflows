@@ -1,0 +1,12 @@
+workflow: duplicate
+inputs:
+  input_pdbqt_singleton_path: File(chem/pdb)
+  input_pdbqt_array_path: List(File(chem/pdb))
+steps:
+  receptors:
+    each: {pose: !* input_pdbqt_array_path}
+    choose:
+    - else: !* input_pdbqt_singleton_path
+    out: !& receptors
+outputs:
+  output_pdbqt_path: !* receptors
