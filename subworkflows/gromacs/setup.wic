@@ -1,0 +1,50 @@
+workflow: setup
+title: "System Setup"
+inputs:
+  crd_path: File # EDAM: ['edam:format_1476', 'edam:format_2033']
+  top_zip_path: File(edam/format_3987) # EDAM: ['edam:format_3987']
+steps:
+  gmx_editconf:
+    run: ../../tools/gmx_editconf.wic
+    title: "Initialize\nPeriodic Box"
+    in:
+      input_crd_path: !* crd_path
+      distance_to_molecule: 1.2
+      box_type: cubic
+      align_principal_axes: 0
+    out: !& gmx_editconf
+  solvate:
+    run: ../../tools/solvate.wic
+    title: "Add Water\nSolvent"
+    in:
+      input_solute_crd_path: !* gmx_editconf.output_crd_path
+      input_top_zip_path: !* top_zip_path
+    out: !& solvate
+  grompp:
+    run: ../../tools/grompp.wic
+    title: "Update\nTopology"
+    in:
+      input_crd_path: !* solvate.output_crd_path
+      input_top_zip_path: !* solvate.output_top_zip_path
+      config: '{"maxwarn": 1, "mdp": {"integrator": "steep"}}'
+    out: !& grompp
+  genion:
+    run: ../../tools/genion.wic
+    title: "Neutralize &\nAdd Ions"
+    in:
+      input_tpr_path: !* grompp.output_tpr_path
+      output_crd_path: genion.gro
+      input_top_zip_path: !* solvate.output_top_zip_path
+      config: '{"concentration": 0.05, "neutral": true}'
+    out: !& genion
+  gmx_trjconv_str:
+    run: ../../tools/gmx_trjconv_str.wic
+    title: "Save as PDB File"
+    in:
+      input_crd_path: !* genion.output_crd_path
+      input_top_path: !* genion.output_crd_path
+      output_str_path: genion.pdb
+    out: !& gmx_trjconv_str
+outputs:
+  genion_gro: !* genion.output_crd_path
+  genion_zip: !* genion.output_top_zip_path

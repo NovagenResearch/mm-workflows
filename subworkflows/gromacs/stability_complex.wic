@@ -1,0 +1,53 @@
+workflow: stability_complex
+title: Molecular Dynamics Stability Analysis
+inputs:
+  nsteps: Int
+  dt: Float
+  temperature: Float
+  pressure: Float
+  crd_path: File
+  top_zip_path: File(edam/format_3987)
+  index_config: 'String = "{\"selection\": \"(group Protein) or (resname MOL)\"}"'
+  image_config: 'String = "{\"center_selection\": \"(group_Protein)_or_(resname_MOL)\", \"fit_selection\": \"(group_Protein)_or_(resname_MOL)\",
+    \"output_selection\": \"(group_Protein)_or_(resname_MOL)\"}"'
+steps:
+  setup:
+    run: setup.wic
+    title: System Setup
+    in:
+      crd_path: !* crd_path
+      top_zip_path: !* top_zip_path
+    out: !& setup
+  basic:
+    run: basic.wic
+    title: Molecular Dynamics
+    in:
+      nsteps: !* nsteps
+      dt: !* dt
+      temperature: !* temperature
+      pressure: !* pressure
+      ion_topology: !* setup.genion_zip
+      coordinates: !* setup.genion_gro
+      steep_topology: !* setup.genion_zip
+      cg_topology: !* setup.genion_zip
+      nvt_topology: !* setup.genion_zip
+      npt_topology: !* setup.genion_zip
+    out: !& basic
+  analysis:
+    run: analysis_complex.wic
+    title: Stability Analysis
+    in:
+      min_tpr: !* basic.cg_tpr
+      prod_tpr: !* basic.prod_tpr
+      prod_trr: !* basic.prod_trr
+      npt_gro: !* basic.npt_gro
+      prod_gro: !* basic.prod_gro
+      index_config: !* index_config
+      image_config: !* image_config
+    out: !& analysis
+outputs:
+  prod_gro: !* basic.prod_gro
+  rmsd_equil_ligand_fit_xvg: !* analysis.rmsd_equil_ligand_fit_xvg
+  rmsd_equil_mainchain_xvg: !* analysis.rmsd_equil_mainchain_xvg
+  gmx_rms_nofit_xvg: !* analysis.gmx_rms_nofit_xvg
+  prod_pdb: !* analysis.prod_pdb

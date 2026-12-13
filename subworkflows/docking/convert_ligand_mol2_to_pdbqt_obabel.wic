@@ -1,0 +1,29 @@
+workflow: convert_ligand_mol2_to_pdbqt_obabel
+title: "Convert Ligand\nmol2 to Autodock pdbqt"
+inputs:
+  conformer_mol2: File
+steps:
+  convert_pdbqt:
+    run: ../../tools/convert_pdbqt.wic
+    title: "Convert Ligand\nmol2 to Autodock pdbqt"
+    in:
+      input_path: !* conformer_mol2
+    out: !& convert_pdbqt
+  bash_pdb:
+    run: ../../tools/bash_pdb.wic
+    title: Remove Keywords
+    in:
+      script: /pdbqt_remove_keywords.sh
+      input_pdb_path: !* convert_pdbqt.output_pdb_path
+      output_pdb_path: ligand_flex.pdbqt
+    out: !& bash_pdb
+  bash_pdb_2:
+    run: ../../tools/bash_pdb.wic
+    title: "Remove Flexibility\nAnnotations"
+    in:
+      script: /pdbqt_remove_flex.sh
+      input_pdb_path: !* bash_pdb.output_pdb_path
+      output_pdb_path: ligand_rigid.pdbqt
+    out: !& bash_pdb_2
+outputs:
+  ligand_flex_pdbqt: !* bash_pdb.output_pdb_path

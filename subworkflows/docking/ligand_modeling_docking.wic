@@ -1,0 +1,43 @@
+workflow: ligand_modeling_docking
+title: "Perform Ligand\nModeling & Docking"
+inputs:
+  sdf_path: File(chem/sdf) # EDAM: edam:format_3814
+  pdb_pdbqt: File(chem/pdb)
+  box_pdb: File(chem/pdb)
+steps:
+  flc:
+    run: flc.wic
+    title: "Find Ligand\nConformers"
+    in:
+      sdf_path: !* sdf_path
+    out: !& flc
+  python3_mol2_to_mol2:
+    run: ../../tools/python3_mol2_to_mol2.wic
+    title: "Rename Residues\nto MOL"
+    in:
+      script: /rename_residues_mol.py
+      input_mol2_path: !* flc.mol2
+    out: !& python3_mol2_to_mol2
+  convert_ligand_mol2_to_pdbqt_obabel:
+    run: convert_ligand_mol2_to_pdbqt_obabel.wic
+    title: "Convert Ligand\nmol2 to Autodock pdbqt"
+    in:
+      conformer_mol2: !* python3_mol2_to_mol2.output_mol2_path
+    out: !& convert_ligand_mol2_to_pdbqt_obabel
+  autodock_vina_run:
+    run: ../../tools/autodock_vina_run.wic
+    title: Docking
+    in:
+      input_ligand_pdbqt_path: !* convert_ligand_mol2_to_pdbqt_obabel.ligand_flex_pdbqt
+      input_receptor_pdbqt_path: !* pdb_pdbqt
+      input_box_path: !* box_pdb
+    out: !& autodock_vina_run
+  split_pdbqt:
+    run: ../../tools/split_pdbqt.wic
+    title: "Extract Docking\nPoses"
+    in:
+      input_path: !* autodock_vina_run.output_pdbqt_path
+    out: !& split_pdbqt
+outputs:
+  log: !* autodock_vina_run.output_log_path
+  split_pdbqt_pdb: !* split_pdbqt.output_pdb_path
