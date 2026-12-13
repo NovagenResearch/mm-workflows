@@ -1,0 +1,126 @@
+workflow: vs_demo_2
+title: Virtual Screening Demo
+inputs:
+  max_row: Int = 1
+  max_num_poses_per_ligand: Int = 1
+  max_num_poses_total: Int = 1
+steps:
+  download_pdb:
+    run: ../../subworkflows/gromacs/download_pdb.wic
+    title: "Molecular\nModeling"
+    in:
+      pdb_id: 1uao
+    out: !& download_pdb
+  setup_pdb:
+    run: ../../subworkflows/docking/setup_pdb.wic
+    title: Setup PDB
+    in:
+      input_pdb_path: !* download_pdb.protein_pdb
+      pdb_path: pdb.pdbqt
+      box_path: box.pdb
+      box_buffer: 20.0
+      water_type: spce
+      forcefield: amber99sb-ildn
+    out: !& setup_pdb
+  download_smiles_ligand_db:
+    run: ../../subworkflows/docking/download_smiles_ligand_db.wic
+    title: "Download Smiles\nLigand Database"
+    in:
+      path: https://smacc.mml.unc.edu/ncats_target_based_curated.xlsx
+      query: "`Standard Type` == 'Kd' and `duplicate-type-classifier` == 'unique'"
+      max_row: !* max_row
+      smiles_column: SMILES
+      binding_data_column: Standard Value
+      convert_Kd_dG: true
+      output_txt_path: binding_data.txt
+    out: !& download_smiles_ligand_db
+  assign_partial_charges:
+    run: ../../subworkflows/docking/assign_partial_charges.wic
+    each:
+      input_path: !* download_smiles_ligand_db.ligand_conformers_sdf
+    title: "Assign Partial\nCharges"
+    out: !& assign_partial_charges
+  autodock_vina_batch:
+    run: ../../cwl_adapters/autodock_vina_batch.cwl
+    title: Docking
+    in:
+      input_batch_pdbqt_path: !* assign_partial_charges.pdb
+      input_receptor_pdbqt_path: !* setup_pdb.pdb_path
+      input_box_path: !* setup_pdb.box_path
+      output_batch_pdbqt_path:
+    out: !& autodock_vina_batch
+  split_pdbqt:
+    run: ../../tools/split_pdbqt.wic
+    each:
+      input_path: !* autodock_vina_batch.output_batch_pdbqt_path
+    title: "Extract Docking\nPoses"
+    out: !& split_pdbqt
+  duplicate:
+    run: ../../subworkflows/docking/duplicate.wic
+    each:
+      input_pdbqt_array_path: !* split_pdbqt.output_pdb_path
+    title: Duplicate Receptor PDBQT
+    in:
+      input_pdbqt_singleton_path: !* setup_pdb.pdb_path
+    out: !& duplicate
+  autodock_vina_filter:
+    run: ../../cwl_adapters/autodock_vina_filter.cwl
+    title: "Apply Docking\nScore Cutoff"
+    in:
+      input_log_path: !* autodock_vina_batch.output_log_path
+      input_log_paths:
+      docking_score_cutoff: -1.0
+      max_num_poses_per_ligand: !* max_num_poses_per_ligand
+      max_num_poses_total: !* max_num_poses_total
+      input_txt_path: !* download_smiles_ligand_db.output_txt_path
+      rescore:
+      input_ligand_pdbqt_path: !* split_pdbqt.output_pdb_path
+      input_receptor_pdbqt_path: !* duplicate.output_pdbqt_path
+    out: !& autodock_vina_filter
+  gen_topol_params:
+    run: ../../subworkflows/docking/gen_topol_params.wic
+    each:
+      input_ligand_pdbqt_path: !* autodock_vina_filter.output_ligand_pdbqt_path
+    title: "Generate Ligand\nTopology & Parameters"
+    in:
+      input_receptor_xyz_path: !* setup_pdb.receptor_xyz
+      input_top_zip_path: !* setup_pdb.receptor_zip
+    out: !& gen_topol_params
+  stability:
+    run: ../../subworkflows/gromacs/stability_complex.wic
+    each:
+      crd_path: !* gen_topol_params.structure
+      top_zip_path: !* gen_topol_params.append_ligand_top_zip
+    title: Molecular Dynamics Stability Analysis
+    in:
+      nsteps: 100000
+      dt: 0.002
+      temperature: 298.0
+      pressure: 1.0
+    out: !& stability
+  autodock_vina_rescore:
+    run: ../../subworkflows/docking/autodock_vina_rescore.wic
+    each:
+      input_pdb_path: !* stability.prod_pdb
+      input_ligand_pdb_path: !* gen_topol_params.pdb
+    title: "Re-score Refined\nDocking Poses"
+    out: !& autodock_vina_rescore
+  require_scores:
+    run: ../../subworkflows/docking/require_scores.wic
+    in:
+      item: !* autodock_vina_filter.experimental_dGs
+    out: !& require_scores
+  scatter_plot:
+    run: ../../tools/scatter_plot.wic
+    title: "Plot Experimental\nvs Predicted Binding"
+    in:
+      xs: !* require_scores.value
+      ys: !* autodock_vina_filter.docking_scores
+      ys2: !* autodock_vina_rescore.docking_score
+    out: !& scatter_plot
+outputs:
+  docking_scores: !* autodock_vina_filter.docking_scores
+  rmsd_equil_ligand_fit_xvg: !* stability.rmsd_equil_ligand_fit_xvg
+  gmx_rms_nofit_xvg: !* stability.gmx_rms_nofit_xvg
+  docking_score: !* autodock_vina_rescore.docking_score
+  png: !* scatter_plot.output_png_path

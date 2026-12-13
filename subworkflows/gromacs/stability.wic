@@ -1,0 +1,53 @@
+workflow: stability
+title: "Molecular Dynamics Stability Analysis"
+inputs:
+  nsteps: Int
+  dt: Float
+  temperature: Float
+  pressure: Float
+  crd_path: File # EDAM: ['edam:format_1476', 'edam:format_2033']
+  top_zip_path: File(edam/format_3987) # EDAM: ['edam:format_3987']
+steps:
+  setup:
+    run: setup.wic
+    title: "System Setup"
+    in:
+      crd_path: !* crd_path
+      top_zip_path: !* top_zip_path
+    out: !& setup
+  basic:
+    run: basic.wic
+    title: "Molecular Dynamics"
+    in:
+      nsteps: !* nsteps
+      dt: !* dt
+      temperature: !* temperature
+      pressure: !* pressure
+      ion_topology: !* setup.genion_zip
+      coordinates: !* setup.genion_gro
+      steep_topology: !* setup.genion_zip
+      cg_topology: !* setup.genion_zip
+      nvt_topology: !* setup.genion_zip
+      npt_topology: !* setup.genion_zip
+    out: !& basic
+  analysis:
+    run: analysis.wic
+    title: "Stability Analysis"
+    in:
+      prod_trr: !* basic.prod_trr
+      min_tpr: !* basic.cg_tpr
+      prod_edr: !* basic.prod_edr
+      prod_gro: !* basic.prod_gro
+      prod_tpr: !* basic.prod_tpr
+      mainchain_reference: !* basic.prod_tpr
+      sidechain_reference: !* basic.prod_tpr
+    out: !& analysis
+outputs:
+  prod_tpr: !* basic.prod_tpr
+  prod_trr: !* basic.prod_trr
+  prod_xtc: !* basic.prod_xtc
+  prod_gro: !* basic.prod_gro
+  rmsd_equil_mainchain_xvg: !* analysis.rmsd_equil_mainchain_xvg
+  radius_gyration_xvg: !* analysis.radius_gyration_xvg
+  energy_total_xvg: !* analysis.energy_total_xvg
+  prod_pdb: !* analysis.prod_pdb

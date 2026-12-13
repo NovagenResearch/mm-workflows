@@ -1,0 +1,66 @@
+workflow: gen_topol_params
+title: "Generate Ligand\nTopology & Parameters"
+inputs:
+  input_ligand_pdbqt_path: File(chem/pdb) # EDAM: edam:format_1476
+  input_receptor_xyz_path: File(edam/format_3877) # EDAM: edam:format_3877
+  input_top_zip_path: File(edam/format_3987) # EDAM: edam:format_3987
+steps:
+  convert_mol2:
+    run: ../../tools/convert_mol2.wic
+    title: "Convert to\nmol2 format"
+    in:
+      input_path: !* input_ligand_pdbqt_path
+    out: !& convert_mol2
+  python3_mol2_to_mol2:
+    run: ../../tools/python3_mol2_to_mol2.wic
+    title: "Rename Residues\nto MOL"
+    in:
+      script: /rename_residues_mol.py
+      input_mol2_path: !* convert_mol2.output_mol2_path
+    out: !& python3_mol2_to_mol2
+  acpype:
+    run: ../../tools/acpype.wic
+    title: "Generate Ligand\nTopology & Parameters"
+    in:
+      input_path: !* python3_mol2_to_mol2.output_mol2_path
+      charge_method: user
+    out: !& acpype
+  bash_top:
+    run: ../../tools/bash_top.wic
+    title: "Fix Ligand\nTopology Files"
+    in:
+      script: /gmx_add_topology_includes.sh
+      input_top_path: !* acpype.output_top_path
+    out: !& bash_top
+  zip_top:
+    run: ../../tools/zip_top.wic
+    title: "Create Topology\nZip File"
+    in:
+      input_top_path: !* bash_top.output_top_path
+      input_itp_path: !* acpype.output_itp_path
+    out: !& zip_top
+  convert_xyz:
+    run: ../../tools/convert_xyz.wic
+    title: "Convert to\nXYZ format"
+    in:
+      input_path: !* acpype.output_pdb_path
+      output_xyz_path: pose_ligand.xyz
+    out: !& convert_xyz
+  append_ligand:
+    run: ../../tools/append_ligand.wic
+    title: "Combine Receptor\nLigand Topologies"
+    in:
+      input_top_zip_path: !* input_top_zip_path
+      input_itp_path: !* acpype.output_itp_path
+    out: !& append_ligand
+  combine_structure:
+    run: ../../tools/combine_structure.wic
+    title: "Combine Receptor\nLigand Coordinates"
+    in:
+      input_structure1: !* input_receptor_xyz_path
+      input_structure2: !* convert_xyz.output_xyz_path
+    out: !& combine_structure
+outputs:
+  pdb: !* acpype.output_pdb_path
+  append_ligand_top_zip: !* append_ligand.output_top_zip_path
+  structure: !* combine_structure.output_structure_path

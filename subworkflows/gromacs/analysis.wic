@@ -1,0 +1,34 @@
+workflow: analysis
+title: "Stability Analysis"
+inputs:
+  prod_trr: File
+  min_tpr: File
+  prod_edr: File(text/plain)
+  prod_gro: File
+  prod_tpr: File
+  mainchain_reference: File
+  sidechain_reference: File
+steps:
+  analysis_realtime:
+    run: analysis_realtime.wic
+    title: "Real-time Analysis"
+    in:
+      prod_trr: !* prod_trr
+      min_tpr: !* min_tpr
+      prod_edr: !* prod_edr
+      mainchain_reference: !* mainchain_reference
+      sidechain_reference: !* sidechain_reference
+    out: !& analysis_realtime
+  analysis_final:
+    run: analysis_final.wic
+    title: "Real-time Analysis"
+    in:
+      min_tpr: !* min_tpr
+      prod_gro: !* prod_gro
+      prod_tpr: !* prod_tpr
+    out: !& analysis_final
+outputs:
+  rmsd_equil_mainchain_xvg: !* analysis_realtime.rmsd_equil_mainchain_xvg
+  radius_gyration_xvg: !* analysis_realtime.radius_gyration_xvg
+  energy_total_xvg: !* analysis_realtime.energy_total_xvg
+  prod_pdb: !* analysis_final.prod_pdb

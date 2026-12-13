@@ -1,0 +1,51 @@
+workflow: elm
+steps:
+  download_pdb:
+    run: ../../subworkflows/gromacs/download_pdb.wic
+    title: "Molecular\nModeling"
+    in:
+      pdb_id: 1uao
+    out: !& download_pdb
+  setup_pdb:
+    run: ../../subworkflows/docking/setup_pdb.wic
+    title: Receptor Modeling + Docking + Initial Topology Setup
+    in:
+      input_pdb_path: !* download_pdb.protein_pdb
+      pdb_path: pdb.pdbqt
+      box_path: box.pdb
+      box_buffer: 20.0
+      water_type: spce
+      forcefield: amber99sb-ildn
+    out: !& setup_pdb
+  download_ligand_database:
+    run: ../../tools/download_ligand_database.wic
+    out: !& download_ligand_database
+  extract_molecules_sdf:
+    run: ../../tools/extract_molecules_sdf.wic
+    title: "Choose Ligands from\nCheminformatics Database"
+    in:
+      input_path: !* download_ligand_database.output_sdf_path
+    out: !& extract_molecules_sdf
+  split_sdf:
+    run: ../../tools/split_sdf.wic
+    title: "Split Ligands into\nSeparate Files"
+    in:
+      input_path: !* extract_molecules_sdf.output_sdf_path
+    out: !& split_sdf
+  docking_stability:
+    run: ../../subworkflows/docking/docking_stability.wic
+    each:
+      sdf_path: !* split_sdf.output_sdf_path
+    title: Docking + MD Stability Analysis
+    in:
+      pdb_pdbqt: !* setup_pdb.pdb_path
+      box_pdb: !* setup_pdb.box_path
+      receptor_zip: !* setup_pdb.receptor_zip
+      receptor_xyz: !* setup_pdb.receptor_xyz
+    out: !& docking_stability
+outputs:
+  prod_gro: !* docking_stability.prod_gro
+  rmsd_equil_ligand_fit_xvg: !* docking_stability.rmsd_equil_ligand_fit_xvg
+  rmsd_equil_mainchain_xvg: !* docking_stability.rmsd_equil_mainchain_xvg
+  gmx_rms_nofit_xvg: !* docking_stability.gmx_rms_nofit_xvg
+  prod_pdb: !* docking_stability.prod_pdb

@@ -1,0 +1,14 @@
+workflow: npt
+title: "Constant\nPressure"
+inputs:
+  coordinates: File
+  topology: File(edam/format_3987)
+steps:
+  npt_gromacs:
+    run: npt_gromacs.wic
+    in:
+      coordinates: !* coordinates
+      topology: !* topology
+    out: !& npt_gromacs
+outputs:
+  npt_gro: !* npt_gromacs.npt_gro

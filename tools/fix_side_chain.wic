@@ -1,0 +1,14 @@
+# Wrapper of the BioBB fix_side_chain module.
+# Source: biobb_adapters/biobb_adapters/cwl/biobb_model/fix_side_chain.cwl
+tool: fix_side_chain
+container: quay.io/biocontainers/biobb_model:4.1.0--pyhdfd78af_0
+needs:
+  network: true
+inputs:
+  config: Opt(String)
+  input_pdb_path: File(chem/pdb)
+  output_pdb_path: String = "system.pdb"
+outputs:
+  output_pdb_path: File(chem/pdb) = glob("{output_pdb_path}")
+command: 'fix_side_chain {config: --config {config}} --input_pdb_path {input_pdb_path}
+  --output_pdb_path {output_pdb_path}'

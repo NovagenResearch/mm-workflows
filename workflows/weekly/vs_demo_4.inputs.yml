@@ -1,0 +1,3 @@
+max_row: 4
+max_num_poses_per_ligand: 2
+max_num_poses_total: 4

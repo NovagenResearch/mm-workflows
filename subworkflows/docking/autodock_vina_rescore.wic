@@ -1,0 +1,66 @@
+workflow: autodock_vina_rescore
+title: "Re-score Refined\nDocking Poses"
+inputs:
+  input_pdb_path: File(chem/pdb) # EDAM: edam:format_1476
+  input_ligand_pdb_path: File(chem/pdb) # EDAM: edam:format_1476
+steps:
+  select_protein:
+    run: ../../tools/atomselect.wic
+    title: "Select Protein\nfrom last timestep"
+    in:
+      script: ../../examples/scripts/atomselect.py
+      selection_string: protein
+      input_pdb_path: !* input_pdb_path
+    out: !& select_protein
+  convert_mol2:
+    run: ../../tools/convert_mol2.wic
+    title: "Assign Partial\nCharges"
+    in:
+      input_path: !* select_protein.output_pdb_path
+    out: !& convert_mol2
+  convert_pdbqt:
+    run: ../../tools/convert_pdbqt.wic
+    title: "Convert to\npdbqt format"
+    in:
+      input_path: !* convert_mol2.output_mol2_path
+      arg1: -xr
+    out: !& convert_pdbqt
+  select_ligand:
+    run: ../../tools/atomselect.wic
+    title: "Select Ligand\nfrom last timestep"
+    in:
+      script: ../../examples/scripts/atomselect.py
+      selection_string: resname MOL
+      input_pdb_path: !* input_pdb_path
+    out: !& select_ligand
+  fix_pdb_atom_column:
+    run: ../../tools/fix_pdb_atom_column.wic
+    title: "Correct atom\nelement types"
+    in:
+      input_structure_path: !* select_ligand.output_pdb_path
+      input_helper_structure_path: !* input_ligand_pdb_path
+    out: !& fix_pdb_atom_column
+  convert_mol2_2:
+    run: ../../tools/convert_mol2.wic
+    title: "Assign Partial\nCharges"
+    in:
+      input_path: !* fix_pdb_atom_column.output_pdb_path
+    out: !& convert_mol2_2
+  convert_pdbqt_2:
+    run: ../../tools/convert_pdbqt.wic
+    title: "Convert to\npdbqt format"
+    in:
+      input_path: !* convert_mol2_2.output_mol2_path
+    out: !& convert_pdbqt_2
+  autodock_vina_rescore:
+    run: ../../cwl_adapters/autodock_vina_rescore.cwl
+    title: "Re-score Refined\nDocking Poses"
+    in:
+      input_ligand_pdbqt_path: !* convert_pdbqt_2.output_pdb_path
+      input_receptor_pdbqt_path: !* convert_pdbqt.output_pdb_path
+      local_only:
+      score_only: true
+      output_ligand_pdbqt_path:
+    out: !& autodock_vina_rescore
+outputs:
+  docking_score: !* autodock_vina_rescore.docking_score
