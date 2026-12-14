@@ -1,0 +1,30 @@
+# DiffDock CPU diffusion-based protein-ligand docking
+# Source: mm-workflows/cwl_adapters/diffdock.cwl
+tool: diffdock
+container: mrbrandonwalker/diffdock_cpu
+inputs:
+  protein_path: File(chem/pdb) # EDAM: edam:format_1476
+  ligand_path: File(chem/sdf) # EDAM: edam:format_3814
+  inference_steps: Opt(Int) = 20
+  samples_per_complex: Opt(Int) = 40
+  batch_size: Opt(Int) = 10
+  out_dir: String = "results/"
+  model_dir: Opt(String) = "/DiffDock/workdir/paper_score_model/"
+  confidence_model_dir: Opt(String) = "/DiffDock/workdir/paper_confidence_model"
+  complex_name: String = "outputs"
+outputs:
+  max_confident_pose: File(chem/sdf) = glob("{out_dir}/{complex_name}/rank1.sdf") # EDAM: edam:format_3814
+  output_files: List(File(chem/sdf)) = glob("{out_dir}/{complex_name}/rank*_confidence*.sdf") # EDAM: edam:format_3814
+  stderr: File = stderr
+stderr: stderr
+command: >-
+  bash /DiffDock/diffdock_cmds.sh
+  --protein_path {protein_path}
+  --ligand_description {ligand_path}
+  {inference_steps: --inference_steps {inference_steps}}
+  {samples_per_complex: --samples_per_complex {samples_per_complex}}
+  {batch_size: --batch_size {batch_size}}
+  --out_dir {out_dir}
+  {model_dir: --model_dir {model_dir}}
+  {confidence_model_dir: --confidence_model_dir {confidence_model_dir}}
+  --complex_name {complex_name}

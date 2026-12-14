@@ -1,0 +1,15 @@
+# Source: mm-workflows/cwl_adapters/extract_ligand_protein.cwl
+tool: extract_ligand_protein
+container: mrbrandonwalker/extract_ligand_protein
+inputs:
+  input_pdb_path: File(chem/pdb) # EDAM: edam:format_1476
+  output_pdb_path: String = "system.pdb" # EDAM: edam:format_1476
+  output_pdb_ligand_path: String = "ligand_system.pdb" # EDAM: edam:format_1476
+outputs:
+  output_pdb_path: File(chem/pdb) = glob("{output_pdb_path}") # EDAM: edam:format_1476
+  output_pdb_ligand_path: Opt(File(chem/pdb)) = glob("{output_pdb_ligand_path}") # EDAM: edam:format_1476
+command: >-
+  python /extract_ligand_protein.py
+  --input_pdb_path {input_pdb_path}
+  --output_pdb_path {output_pdb_path}
+  --output_pdb_ligand_path {output_pdb_ligand_path}

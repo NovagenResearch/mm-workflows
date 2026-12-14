@@ -1,0 +1,15 @@
+# Source: mm-workflows/cwl_adapters/duplicate2D.cwl
+workflow: duplicate2D
+inputs:
+  input_pdbqt_singleton_path: File(chem/pdb)
+  input_pdbqt_array_path: List(List(File(chem/pdb)))
+steps:
+  receptors:
+    each: {row: !* input_pdbqt_array_path}
+    run: duplicate.wic
+    in:
+      input_pdbqt_singleton_path: !* input_pdbqt_singleton_path
+      input_pdbqt_array_path: !* row
+    out: !& receptors
+outputs:
+  output_pdbqt_path: !* receptors.output_pdbqt_path

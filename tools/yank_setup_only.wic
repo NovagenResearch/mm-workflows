@@ -1,0 +1,40 @@
+# Source: mm-workflows/cwl_adapters/yank/yank_setup_only.cwl
+tool: yank_setup_only
+container: docker.io/jakefennick/yank
+inputs:
+  script: File = ../cwl_adapters/yank/yank_wrapper.py
+  input_dir_path: Opt(Dir)
+  output_dir_path: String = "output" # EDAM: edam:format_2330
+  phase: String = "production"
+  yaml: File(edam/format_3750) # EDAM: edam:format_3750
+  input_complex_top_zip_path: File(edam/format_3987) # EDAM: edam:format_3987
+  input_complex_crd_path: File(edam/format_2033) # EDAM: edam:format_2033
+  input_ligand_top_zip_path: File(edam/format_3987) # EDAM: edam:format_3987
+  input_ligand_crd_path: File(edam/format_2033) # EDAM: edam:format_2033
+outputs:
+  output_log_path: File(text/plain) = glob("{output_dir_path}/setup/setup.log") # EDAM: edam:format_2330
+  output_dir_path: Dir = glob("{output_dir_path}")
+command: >-
+  python3 run_yank.py {output_dir_path} {script}
+  {input_dir_path: --resume {input_dir_path}}
+  --
+  --phase {phase}
+  --yaml {yaml}
+  --input_complex_top_zip_path {input_complex_top_zip_path}
+  --input_complex_crd_path {input_complex_crd_path}
+  --input_ligand_top_zip_path {input_ligand_top_zip_path}
+  --input_ligand_crd_path {input_ligand_crd_path}
+stage:
+  - as: run_yank.py
+    text: |
+      import os
+      import shutil
+      import sys
+
+      out_dir, wrapper = sys.argv[1], sys.argv[2]
+      rest = sys.argv[3:]
+      sep = rest.index("--")
+      opts, yank_args = rest[:sep], rest[sep + 1:]
+      if len(opts) == 2 and opts[0] == "--resume":
+          shutil.copytree(opts[1], out_dir, dirs_exist_ok=True)
+      os.execv(sys.executable, [sys.executable, wrapper, *yank_args])

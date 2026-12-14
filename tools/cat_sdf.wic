@@ -1,0 +1,9 @@
+# Source: mm-workflows/cwl_adapters/cat_sdf.cwl
+tool: cat_sdf
+inputs:
+  input_sdfs_path: List(File(chem/sdf)) # EDAM: edam:format_3814
+  output_sdf_path: String = "system.sdf" # EDAM: edam:format_3814
+outputs:
+  output_sdf_path: File(chem/sdf) = glob("{output_sdf_path}") # EDAM: edam:format_3814
+stdout: '{output_sdf_path}'
+command: 'cat {input_sdfs_path: {input_sdfs_path}}'

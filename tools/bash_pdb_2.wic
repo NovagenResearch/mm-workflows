@@ -1,0 +1,14 @@
+# Source: mm-workflows/cwl_adapters/bash_pdb_2.cwl
+tool: bash_pdb_2
+container: jakefennick/bash_scripts
+needs:
+  network: true
+inputs:
+  script: String
+  input_pdb1_path: File(chem/pdb) # EDAM: edam:format_1476
+  input_pdb2_path: File(chem/pdb) # EDAM: edam:format_1476
+  output_path: String = "system.txt"
+outputs:
+  output_path: File = glob("{output_path}")
+stdout: '{output_path}'
+command: bash {script} {input_pdb1_path} {input_pdb2_path}

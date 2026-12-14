@@ -1,0 +1,15 @@
+# Source: mm-workflows/cwl_adapters/python3_calculate_net_charge.cwl
+tool: python3_calculate_net_charge
+container: jakefennick/calculate_net_charge
+inputs:
+  script: String = "/calculate_net_charge.py" # EDAM: edam:format_2330
+  input_path: File # EDAM: edam:format_1476, edam:format_3816
+  addhydrogens: Bool = false # EDAM: edam:format_2330
+  output_log_path: String = "system.log" # EDAM: edam:format_2330
+outputs:
+  output_log_path: File(text/plain) = glob("{output_log_path}") # EDAM: edam:format_2330
+command: >-
+  python3 {script}
+  --input_path {input_path}
+  {addhydrogens: --addhydrogens}
+  --output_log_path {output_log_path}

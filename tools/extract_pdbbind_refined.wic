@@ -1,0 +1,25 @@
+# Source: mm-workflows/cwl_adapters/extract_pdbbind_refined.cwl
+tool: extract_pdbbind_refined
+container: pdbbind_refined_v2020
+inputs:
+  script: String = "/generate_pdbbind_complex.py"
+  index_file_name: String = "INDEX_refined_data.2020" # EDAM: edam:format_2330
+  base_dir: String = "/refined-set" # EDAM: edam:format_2330
+  query: String # EDAM: edam:format_2330
+  output_txt_path: String = "system.log" # EDAM: edam:format_2330
+  min_row: Opt(Int) # EDAM: edam:format_2330
+  max_row: Opt(Int) # EDAM: edam:format_2330
+  convert_Kd_dG: Bool = false # EDAM: edam:format_2330
+outputs:
+  output_txt_path: File(text/plain) = glob("{output_txt_path}") # EDAM: edam:format_2330
+  output_pdb_paths: List(File(chem/pdb)) = glob("*_protein.pdb") # EDAM: edam:format_1476
+  output_sdf_paths: List(File(chem/sdf)) = glob("*_ligand.sdf") # EDAM: edam:format_3814
+command: >-
+  python3 {script}
+  --index_file_name {index_file_name}
+  --base_dir {base_dir}
+  --query {query}
+  --output_txt_path {output_txt_path}
+  {min_row: --min_row {min_row}}
+  {max_row: --max_row {max_row}}
+  {convert_Kd_dG: --convert_Kd_dG}
