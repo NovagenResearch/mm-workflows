@@ -1,0 +1,135 @@
+# Protein-ligand docking (Smina) and docking poses re-ranking (OnionNet-SFCT).
+workflow: docking_rescoring
+title: Protein-ligand docking (Smina) and docking poses re-ranking (OnionNet-sfct)
+inputs:
+  max_row: Int = 500
+  num_of_samples: Int = 8
+steps:
+  download_binding_complexes:
+    run: ../../cwl_adapters/download_binding_complexes.cwl
+    title: Download binding complexes from RCSB PDB
+    in:
+      query: '(Kd_Ki == "Kd") and ((value < 0.0001) or ((0.08 < value) and ( value < 0.1)) or ((8 < value) and ( value < 10)) or (1000 < value))'
+      max_row: !* max_row
+      convert_Kd_dG: true
+      output_txt_path: binding_data.txt
+    out: !& download_binding_complexes
+  require_scores:
+    run: ../../subworkflows/docking/require_scores.wic
+    in:
+      item: !* download_binding_complexes.experimental_dGs
+    out: !& require_scores
+  random_subset_rows:
+    run: ../../cwl_adapters/random_subset_rows.cwl
+    title: Select random subset of rows
+    in:
+      input_file: !* download_binding_complexes.output_txt_path
+      num_of_samples: !* num_of_samples
+      random_seed: 42
+    out: !& random_subset_rows
+  box_pdbs:
+    box: !* download_binding_complexes.output_pdb_paths
+    out: !& boxed_pdbs
+  subset_pdbs_any:
+    run: ../../cwl_adapters/array_indices.cwl
+    title: Curate subset of receptor PDBs
+    in:
+      input_indices: !* random_subset_rows.output_indices
+      input_array: !* boxed_pdbs
+    out: !& subset_pdbs_any
+  subset_pdbs:
+    unbox:
+      value: !* subset_pdbs_any.output_array
+      as: List(File(chem/pdb))
+    out: !& subset_pdbs
+  box_sdfs:
+    box: !* download_binding_complexes.output_sdf_paths
+    out: !& boxed_sdfs
+  subset_sdfs_any:
+    run: ../../cwl_adapters/array_indices.cwl
+    title: Curate subset of ligand SDFs
+    in:
+      input_indices: !* random_subset_rows.output_indices
+      input_array: !* boxed_sdfs
+    out: !& subset_sdfs_any
+  subset_sdfs:
+    unbox:
+      value: !* subset_sdfs_any.output_array
+      as: List(File(chem/sdf))
+    out: !& subset_sdfs
+  box_dgs:
+    box: !* require_scores.value
+    out: !& boxed_dgs
+  subset_dgs_any:
+    run: ../../cwl_adapters/array_indices.cwl
+    title: Curate subset of experimental dGs
+    in:
+      input_indices: !* random_subset_rows.output_indices
+      input_array: !* boxed_dgs
+    out: !& subset_dgs_any
+  subset_dgs:
+    unbox:
+      value: !* subset_dgs_any.output_array
+      as: List(Float)
+    out: !& subset_dgs
+  fix_side_chain:
+    run: ../../tools/fix_side_chain.wic
+    title: Fix protein side chains
+    each:
+      input_pdb_path: !* subset_pdbs
+    in:
+      output_pdb_path: pdbbind_pdbs.pdb
+    out: !& fix_side_chain
+  minimize_ligand_only:
+    run: ../../subworkflows/docking/minimize_ligand_only.wic
+    title: Minimize ligand structure
+    each:
+      sdf_path: !* subset_sdfs
+    out: !& minimize_ligand_only
+  smina_docking:
+    run: ../../cwl_adapters/smina_docking.cwl
+    title: Smina docking
+    each:
+      receptor_file: !* fix_side_chain.output_pdb_path
+      ligand_file: !* minimize_ligand_only.ligand_min
+      ligand_box: !* minimize_ligand_only.ligand_min
+    in:
+      scoring: vina
+      output_dock_file: docked_vina.pdb
+      output_path: output
+    out: !& smina_docking
+  onionnet_sfct:
+    run: ../../cwl_adapters/onionnet-sfct.cwl
+    title: OnionNet-SFCT rescoring
+    each:
+      receptor_path: !* fix_side_chain.output_pdb_path
+      ligand_path: !* smina_docking.output_dock_file
+    in:
+      pose_type: smina
+      output_score_path: sfct.txt
+      output_path: output
+    out: !& onionnet_sfct
+  scatter_plot:
+    run: ../../tools/scatter_plot.wic
+    title: "Plot Experimental\nvs Predicted Binding"
+    in:
+      xs: !* subset_dgs
+      ys: !* onionnet_sfct.output_docking_score
+      ys2: !* onionnet_sfct.output_poses_rescore
+    out: !& scatter_plot
+  check_linear_fit:
+    run: ../../tools/check_linear_fit.wic
+    title: Check linear correlation
+    in:
+      xs: !* subset_dgs
+      ys: !* onionnet_sfct.output_docking_score
+      tol_quad: 0.18
+      slope_min: -10.0
+      slope_max: 10.0
+    out: !& check_linear_fit
+outputs:
+  docked_vina_pdb: !* smina_docking.output_dock_file
+  sfct_txt: !* onionnet_sfct.output_score_path
+  docking_scores: !* onionnet_sfct.output_docking_score
+  poses_rescores: !* onionnet_sfct.output_poses_rescore
+  png: !* scatter_plot.output_png_path

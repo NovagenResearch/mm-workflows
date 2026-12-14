@@ -1,0 +1,59 @@
+workflow: run_diffdock
+title: DiffDock
+inputs:
+  max_row: Int = 1
+steps:
+  download_binding_complexes:
+    run: ../../cwl_adapters/download_binding_complexes.cwl
+    title: Download Binding Complexes
+    in:
+      query: '(Kd_Ki == "Kd") and (value < 0.001)'
+      max_row: !* max_row
+      convert_Kd_dG: true
+    out: !& download_binding_complexes
+  fix_side_chain:
+    run: ../../tools/fix_side_chain.wic
+    title: Fix Side Chains
+    each:
+      input_pdb_path: !* download_binding_complexes.output_pdb_paths
+    out: !& fix_side_chain
+  sanitize_ligand:
+    run: ../../cwl_adapters/sanitize_ligand.cwl
+    title: Sanitize Ligands
+    each:
+      input_small_mol_ligand: !* download_binding_complexes.output_sdf_paths
+    out: !& sanitize_ligand
+  diffdock:
+    run: ../../gpu/diffdock.cwl
+    title: Executing DiffDock
+    each:
+      protein: !* fix_side_chain.output_pdb_path
+      ligand: !* sanitize_ligand.output_ligand
+      is_valid: !* sanitize_ligand.valid_ligand
+    when: is_valid
+    in:
+      protein_path: !* protein
+      ligand_path: !* ligand
+      samples_per_complex: 20
+      inference_steps: 20
+    out: !& diffdock
+  rank_diffdock_poses:
+    run: ../../cwl_adapters/rank_diffdock_poses.cwl
+    title: Rank all poses
+    each:
+      diffdock_poses: !* diffdock.output_files
+      drop_nulls: true
+    in:
+      top_n_confident: 1000
+      top_percent_confidence: 33.0
+    out: !& rank_diffdock_poses
+  pose_cluster_filter:
+    run: ../../cwl_adapters/pose_cluster_filter.cwl
+    title: Cluster poses
+    each:
+      predicted_poses: !* rank_diffdock_poses.output_poses
+    in:
+      centroid_cutoff: 5.0
+    out: !& pose_cluster_filter
+outputs:
+  filtered_poses: !* pose_cluster_filter.filtered_poses
