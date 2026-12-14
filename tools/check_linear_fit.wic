@@ -1,0 +1,15 @@
+# Check linear correlation between experimental and predicted binding affinities.
+# Source: sophios/cwl_adapters/check_linear_fit.cwl
+tool: check_linear_fit
+container: cyangnyu/check_linear_fit
+inputs:
+  script: String = "/check_linear_fit.py"
+  xs: List(Float)
+  ys: List(Float)
+  tol_quad: Float
+  slope_min: Float
+  slope_max: Float
+outputs:
+  stdout: File = stdout
+stdout: check_linear_fit.log
+command: 'python3 {script} --xs {xs: {xs}} --ys {ys: {ys}} --tol_quad {tol_quad} --slope_min {slope_min} --slope_max {slope_max}'

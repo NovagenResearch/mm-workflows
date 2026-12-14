@@ -1,10 +1,18 @@
+workflow: openfold
+title: OpenFold
+inputs:
+  params_dir: Dir
+  base_data_dir: Dir
+  input_fasta_dir: Dir
+  template_mmcif_dir: Dir
 steps:
-
-  - id: openfold
+  openfold:
+    run: ../cwl/openfold.cwl
     in:
-      PARAMS_DIR: !ii '/polus2/OpenFold/openfold/openfold/resources/params'
-      BASE_DATA_DIR: !ii '/polus2/OpenFold/openfold_databases'
-      input_fasta_dir: !ii '/polus2/OpenFold/fasta'
-      template_mmcif_dir: !ii '/polus2/OpenFold/mmcifs/pdb_mmcif/mmcif_files'
-    out:
-    - output_files: !& outputs
+      PARAMS_DIR: !* params_dir
+      BASE_DATA_DIR: !* base_data_dir
+      input_fasta_dir: !* input_fasta_dir
+      template_mmcif_dir: !* template_mmcif_dir
+    out: !& openfold
+outputs:
+  output_files: !* openfold.output_files

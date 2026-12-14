@@ -1,0 +1,36 @@
+workflow: align_protein_CA_pymol
+title: "Align Protein CA (PyMOL)"
+inputs:
+  receptor_xyz: File
+  pose_ligand_pdb: File
+  npt_gro: File(edam/format_2033)
+  prod_trr: File(edam/format_3910)
+  mol_ndx: File(edam/format_2033)
+  rmsd_equil_mainchain_xvg: File(edam/format_2030)
+steps:
+  pymol_align_protein_ca:
+    run: ../../cwl_adapters/pymol_align_protein_ca.cwl
+    in:
+      input_1_path: !* receptor_xyz
+      input_2_path: !* pose_ligand_pdb
+      input_3_path: !* npt_gro
+      input_4_path: !* prod_trr
+    out: !& pymol_align
+  gmx_rms_nofit:
+    run: ../../tools/gmx_rms_nofit.wic
+    in:
+      input_structure_path: !* npt_gro
+      input_traj_path: !* pymol_align.output_file_path
+      input_index_path: !* mol_ndx
+      output_xvg_path: rmsd_equil_ligand_notime.txt
+    out: !& rms_nofit
+  bash_xvg:
+    run: ../../cwl_adapters/bash_xvg.cwl
+    in:
+      script: /replace_first_column.sh
+      input_xvg1_path: !* rms_nofit.output_xvg_path
+      input_xvg2_path: !* rmsd_equil_mainchain_xvg
+      output_xvg_path: rmsd_equil_ligand_no_fit.xvg
+    out: !& bash_xvg
+outputs:
+  rmsd_equil_ligand_no_fit_xvg: !* bash_xvg.output_xvg_path

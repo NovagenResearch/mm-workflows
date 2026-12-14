@@ -1,0 +1,27 @@
+workflow: analysis_realtime_ligand
+title: "Ligand RMSD Analysis"
+inputs:
+  min_tpr: File
+  prod_tpr: File
+  prod_trr: File
+steps:
+  gmxselect:
+    run: ../../tools/gmxselect.wic
+    title: "Select Ligand\nResidue Indices"
+    in:
+      input_structure_path: !* min_tpr
+      config: '{"selection": "resname MOL"}'
+    out: !& gmxselect
+  ligand_rmsd_fit:
+    run: ../../tools/gmx_rms.wic
+    title: "Ligand RMSD (fit)\nw.r.t. Equil Coords"
+    in:
+      input_structure_path: !* prod_tpr
+      input_traj_path: !* prod_trr
+      input_index_path: !* gmxselect.output_ndx_path
+      output_xvg_path: rmsd_equil_ligand_fit.xvg
+      config: '{"selection": "resname_MOL"}'
+    out: !& ligand_rmsd_fit
+outputs:
+  mol_ndx: !* gmxselect.output_ndx_path
+  rmsd_equil_ligand_fit_xvg: !* ligand_rmsd_fit.output_xvg_path

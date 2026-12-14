@@ -1,0 +1,19 @@
+workflow: minimize_ligand_only
+title: Minimize Ligand Only
+inputs:
+  sdf_path: File(chem/sdf)
+steps:
+  convert_mol2:
+    run: ../../tools/convert_mol2.wic
+    in:
+      input_path: !* sdf_path
+      arg1: -h
+    out: !& convert_mol2
+  obmin:
+    run: ../../cwl_adapters/obmin.cwl
+    in:
+      script: /obminimize.sh
+      input_mol2_path: !* convert_mol2.output_mol2_path
+    out: !& obmin
+outputs:
+  ligand_min: !* obmin.output_mol2_path
