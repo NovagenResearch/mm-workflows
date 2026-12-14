@@ -1,0 +1,10 @@
+observer: ../../subworkflows/gromacs/analysis_realtime_protein.wic
+live:
+  prod_trr: "*prod.trr"
+  prod_edr: "*prod.edr"
+  min_tpr: "*min.tpr"
+  mainchain_reference: "*prod.tpr"
+  sidechain_reference: "*prod.tpr"
+on: prod_trr
+interval: 60
+max_runs: 20
