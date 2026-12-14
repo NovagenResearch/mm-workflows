@@ -5,7 +5,7 @@ container: quay.io/biocontainers/biobb_gromacs:4.1.1--pyhdfd78af_0
 needs:
   network: true
 inputs:
-  input_structure_path: File # EDAM: edam:format_1476, edam:format_2033, edam:format_2333
+  input_structure_path: File(chem/pdb | edam/format_2033 | edam/format_2333)
   output_ndx_path: String = "system.ndx" # EDAM: edam:format_2033
   input_ndx_path: Opt(File(edam/format_2033)) # EDAM: edam:format_2033
   config: Opt(String)

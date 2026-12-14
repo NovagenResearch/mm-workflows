@@ -7,9 +7,9 @@ needs:
 env:
   RDKIT_ERROR_LOGGING: '{rdkit_error_logging}'
 inputs:
-  input_data_path: File(edam/format_3653) = "system.pkl" # EDAM: edam:format_3653
-  input_NP_Score_path: File(edam/format_3987) = "NP.gz" # EDAM: edam:format_3987
-  input_SA_Score_path: File(edam/format_3987) = "SA.gz" # EDAM: edam:format_3987
+  input_data_path: File(edam/format_3653) # EDAM: edam:format_3653
+  input_NP_Score_path: File(edam/format_3987) # EDAM: edam:format_3987
+  input_SA_Score_path: File(edam/format_3987) # EDAM: edam:format_3987
   output_log_path: String = "system.log" # EDAM: edam:format_2330
   output_model_dir: String = "output" # EDAM: edam:format_2330
   validation_metrics: Opt(String) = "np,logp,sas,qed,novelty,dc,unique,diversity,validity" # EDAM: edam:format_2330

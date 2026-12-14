@@ -5,7 +5,7 @@ container: quay.io/biocontainers/biobb_gromacs:4.1.1--pyhdfd78af_0
 needs:
   network: true
 inputs:
-  input_crd_path: File # EDAM: edam:format_2033, edam:format_1476
+  input_crd_path: File(chem/pdb | edam/format_2033)
   input_top_zip_path: File(edam/format_3987) # EDAM: edam:format_3987
   output_tpr_path: String = "system.tpr" # EDAM: edam:format_2333
   input_cpt_path: Opt(File(edam/format_2333)) # EDAM: edam:format_2333

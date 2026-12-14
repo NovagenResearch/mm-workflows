@@ -1,10 +1,10 @@
 workflow: analysis_realtime_protein
 inputs:
-  prod_trr: File
-  min_tpr: File
+  prod_trr: File(chem/pdb | edam/format_2033 | edam/format_2333 | edam/format_3875 | edam/format_3876 | edam/format_3910)
+  min_tpr: File(chem/pdb | edam/format_2033 | edam/format_2333)
   prod_edr: File(text/plain)
-  mainchain_reference: File
-  sidechain_reference: File
+  mainchain_reference: File(chem/pdb | edam/format_2033 | edam/format_2333)
+  sidechain_reference: File(chem/pdb | edam/format_2033 | edam/format_2333)
 steps:
   mainchain_rmsd:
     run: ../../tools/gmx_rms.wic

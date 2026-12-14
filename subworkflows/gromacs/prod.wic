@@ -6,7 +6,7 @@ inputs:
   temperature: Float
   pressure: Float
   ion_topology: File(edam/format_3987)
-  coordinates: File
+  coordinates: File(chem/pdb | edam/format_2033)
 steps:
   config_tag_mdp:
     run: ../../tools/config_tag_mdp.wic

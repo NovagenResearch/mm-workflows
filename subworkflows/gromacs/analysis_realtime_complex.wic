@@ -1,8 +1,8 @@
 workflow: analysis_realtime_complex
 inputs:
-  min_tpr: File
-  prod_tpr: File
-  prod_trr: File
+  min_tpr: File(chem/pdb | edam/format_2033 | edam/format_2333)
+  prod_tpr: File(chem/pdb | edam/format_2033 | edam/format_2333)
+  prod_trr: File(chem/pdb | edam/format_2033 | edam/format_2333 | edam/format_3875 | edam/format_3876 | edam/format_3910)
   npt_gro: File(edam/format_2033)
 steps:
   gmxselect:

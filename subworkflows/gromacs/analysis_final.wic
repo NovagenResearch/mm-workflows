@@ -1,9 +1,9 @@
 workflow: analysis_final
 title: "Real-time Analysis"
 inputs:
-  min_tpr: File
-  prod_gro: File
-  prod_tpr: File
+  min_tpr: File(chem/pdb | edam/format_2033 | edam/format_2333)
+  prod_gro: File(chem/pdb | edam/format_2033 | edam/format_2333)
+  prod_tpr: File(chem/pdb | edam/format_2033 | edam/format_2333)
 steps:
   analysis_final_steps:
     run: analysis_final_steps.wic

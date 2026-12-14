@@ -1,7 +1,7 @@
 workflow: npt
 title: "Constant\nPressure"
 inputs:
-  coordinates: File
+  coordinates: File(chem/pdb | edam/format_2033)
   topology: File(edam/format_3987)
 steps:
   npt_gromacs:

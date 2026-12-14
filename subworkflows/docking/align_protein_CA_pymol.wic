@@ -1,8 +1,8 @@
 workflow: align_protein_CA_pymol
 title: "Align Protein CA (PyMOL)"
 inputs:
-  receptor_xyz: File
-  pose_ligand_pdb: File
+  receptor_xyz: File(edam/format_3877)
+  pose_ligand_pdb: File(chem/pdb)
   npt_gro: File(edam/format_2033)
   prod_trr: File(edam/format_3910)
   mol_ndx: File(edam/format_2033)

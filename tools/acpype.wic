@@ -4,7 +4,7 @@ container: acpype/acpype
 needs:
   network: true
 inputs:
-  input_path: File # EDAM: edam:format_1476, edam:format_3815, edam:format_3816
+  input_path: File(chem/mol2 | chem/pdb | edam/format_3815)
   output_gro_path: String = "system.gro" # EDAM: edam:format_2033
   output_itp_path: String = "system.itp" # EDAM: edam:format_3883
   output_top_path: String = "system.top" # EDAM: edam:format_3880

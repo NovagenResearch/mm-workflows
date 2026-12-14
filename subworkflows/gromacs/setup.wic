@@ -1,7 +1,7 @@
 workflow: setup
 title: "System Setup"
 inputs:
-  crd_path: File # EDAM: ['edam:format_1476', 'edam:format_2033']
+  crd_path: File(chem/pdb | edam/format_2033)
   top_zip_path: File(edam/format_3987) # EDAM: ['edam:format_3987']
 steps:
   gmx_editconf:

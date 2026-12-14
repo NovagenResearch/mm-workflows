@@ -1,7 +1,7 @@
 workflow: equil
 title: "Equilibration"
 inputs:
-  coordinates: File
+  coordinates: File(chem/pdb | edam/format_2033)
   nvt_topology: File(edam/format_3987)
   npt_topology: File(edam/format_3987)
 steps:

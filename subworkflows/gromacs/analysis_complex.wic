@@ -1,11 +1,11 @@
 workflow: analysis_complex
 title: Stability Analysis
 inputs:
-  min_tpr: File
-  prod_tpr: File
-  prod_trr: File
+  min_tpr: File(chem/pdb | edam/format_2033 | edam/format_2333)
+  prod_tpr: File(chem/pdb | edam/format_2033 | edam/format_2333)
+  prod_trr: File(chem/pdb | edam/format_2033 | edam/format_2333 | edam/format_3875 | edam/format_3876 | edam/format_3910)
   npt_gro: File(edam/format_2033)
-  prod_gro: File
+  prod_gro: File(chem/pdb | edam/format_2033 | edam/format_2333)
   index_config: 'String = "{\"selection\": \"(group Protein) or (resname MOL)\"}"'
   image_config: 'String = "{\"center_selection\": \"(group_Protein)_or_(resname_MOL)\", \"fit_selection\": \"(group_Protein)_or_(resname_MOL)\",
     \"output_selection\": \"(group_Protein)_or_(resname_MOL)\"}"'

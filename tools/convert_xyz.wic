@@ -2,7 +2,7 @@
 tool: convert_xyz
 container: quay.io/biocontainers/biobb_chemistry:4.0.0--pyhdfd78af_1
 inputs:
-  input_path: File # EDAM: edam:format_2033, edam:format_3815, edam:format_3816, edam:format_1476, edam:format_3814
+  input_path: File(chem/mol2 | chem/pdb | chem/sdf | edam/format_2033 | edam/format_3815)
   output_xyz_path: String = "system.xyz" # EDAM: edam:format_3877
 outputs:
   output_xyz_path: File(edam/format_3877) = glob("{output_xyz_path}") # EDAM: edam:format_3877
