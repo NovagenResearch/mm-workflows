@@ -2,7 +2,7 @@ workflow: solv_ion
 title: Solvation & Ionization
 inputs:
   complex_vac_zip: File(edam/format_3987)
-  coordinates: File
+  coordinates: File(chem/pdb | edam/format_2033)
 steps:
   editconf:
     run: ../../tools/editconf.wic

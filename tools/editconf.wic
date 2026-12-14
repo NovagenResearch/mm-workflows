@@ -4,7 +4,7 @@ container: quay.io/biocontainers/biobb_gromacs:4.1.1--pyhdfd78af_0
 needs:
   network: true
 inputs:
-  input_crd_path: File # EDAM: edam:format_2033, edam:format_1476
+  input_crd_path: File(chem/pdb | edam/format_2033)
   output_crd_path: String = "system.g96" # EDAM: edam:format_2033, edam:format_1476
   config: Opt(String)
 outputs:

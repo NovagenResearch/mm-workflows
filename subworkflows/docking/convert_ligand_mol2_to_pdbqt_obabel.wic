@@ -1,7 +1,7 @@
 workflow: convert_ligand_mol2_to_pdbqt_obabel
 title: "Convert Ligand\nmol2 to Autodock pdbqt"
 inputs:
-  conformer_mol2: File
+  conformer_mol2: File(chem/mol2)
 steps:
   convert_pdbqt:
     run: ../../tools/convert_pdbqt.wic

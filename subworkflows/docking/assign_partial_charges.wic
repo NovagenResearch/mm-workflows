@@ -1,7 +1,7 @@
 workflow: assign_partial_charges
 title: "Assign Partial\nCharges"
 inputs:
-  input_path: File # EDAM: edam:format_1476, edam:format_3814
+  input_path: File(chem/pdb | chem/sdf)
 steps:
   convert_mol2:
     run: ../../tools/convert_mol2.wic

@@ -5,7 +5,7 @@ inputs:
   dt: Float
   temperature: Float
   pressure: Float
-  crd_path: File
+  crd_path: File(chem/pdb | edam/format_2033)
   top_zip_path: File(edam/format_3987)
   index_config: 'String = "{\"selection\": \"(group Protein) or (resname MOL)\"}"'
   image_config: 'String = "{\"center_selection\": \"(group_Protein)_or_(resname_MOL)\", \"fit_selection\": \"(group_Protein)_or_(resname_MOL)\",

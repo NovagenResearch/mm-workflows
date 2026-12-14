@@ -1,9 +1,9 @@
 workflow: analysis_final_steps
 title: Final Analysis
 inputs:
-  min_tpr: File
-  prod_gro: File
-  prod_tpr: File
+  min_tpr: File(chem/pdb | edam/format_2033 | edam/format_2333)
+  prod_gro: File(chem/pdb | edam/format_2033 | edam/format_2333)
+  prod_tpr: File(chem/pdb | edam/format_2033 | edam/format_2333)
   index_config: 'String = "{\"selection\": \"group Protein\"}"'
   image_config: 'String = "{\"center_selection\": \"Protein\", \"fit_selection\": \"Protein\", \"output_selection\": \"Protein\"}"'
 steps:

@@ -1,7 +1,7 @@
 workflow: topology
 title: Topology
 inputs:
-  complex_vac_pdb: File
+  complex_vac_pdb: File(chem/pdb | edam/format_2033)
 steps:
   editconf:
     run: ../../tools/editconf.wic

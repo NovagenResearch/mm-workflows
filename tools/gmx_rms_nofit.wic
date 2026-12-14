@@ -4,8 +4,8 @@ container: quay.io/biocontainers/biobb_analysis:4.0.1--pyhdfd78af_0
 needs:
   network: true
 inputs:
-  input_structure_path: File # EDAM: edam:format_2333, edam:format_2033, edam:format_1476
-  input_traj_path: File # EDAM: edam:format_3875, edam:format_3910, edam:format_2333, edam:format_2033, edam:format_1476, edam:format_3876
+  input_structure_path: File(chem/pdb | edam/format_2033 | edam/format_2333)
+  input_traj_path: File(chem/pdb | edam/format_2033 | edam/format_2333 | edam/format_3875 | edam/format_3876 | edam/format_3910)
   output_xvg_path: String = "system.xvg" # EDAM: edam:format_2030
   input_index_path: Opt(File(edam/format_2033)) # EDAM: edam:format_2033
 outputs:

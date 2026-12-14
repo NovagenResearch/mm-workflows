@@ -5,8 +5,8 @@ container: quay.io/biocontainers/biobb_analysis:4.1.0--pyhdfd78af_0
 needs:
   network: true
 inputs:
-  input_crd_path: File # EDAM: edam:format_3875, edam:format_3910, edam:format_2333, edam:format_2033, edam:format_1476, edam:format_3876
-  input_top_path: File # EDAM: edam:format_2333, edam:format_2033, edam:format_1476
+  input_crd_path: File(chem/pdb | edam/format_2033 | edam/format_2333 | edam/format_3875 | edam/format_3876 | edam/format_3910)
+  input_top_path: File(chem/pdb | edam/format_2033 | edam/format_2333)
   output_crd_path: String = "system.g96" # EDAM: edam:format_3875, edam:format_3910, edam:format_2333, edam:format_2033, edam:format_1476, edam:format_3876
   input_index_path: Opt(File(edam/format_2033)) # EDAM: edam:format_2033
   config: Opt(String)

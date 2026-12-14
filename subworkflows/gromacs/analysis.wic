@@ -1,13 +1,13 @@
 workflow: analysis
 title: "Stability Analysis"
 inputs:
-  prod_trr: File
-  min_tpr: File
+  prod_trr: File(chem/pdb | edam/format_2033 | edam/format_2333 | edam/format_3875 | edam/format_3876 | edam/format_3910)
+  min_tpr: File(chem/pdb | edam/format_2033 | edam/format_2333)
   prod_edr: File(text/plain)
-  prod_gro: File
-  prod_tpr: File
-  mainchain_reference: File
-  sidechain_reference: File
+  prod_gro: File(chem/pdb | edam/format_2033 | edam/format_2333)
+  prod_tpr: File(chem/pdb | edam/format_2033 | edam/format_2333)
+  mainchain_reference: File(chem/pdb | edam/format_2033 | edam/format_2333)
+  sidechain_reference: File(chem/pdb | edam/format_2033 | edam/format_2333)
 steps:
   analysis_realtime:
     run: analysis_realtime.wic
