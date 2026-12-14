@@ -1,0 +1,18 @@
+# Source: mm-workflows/cwl_adapters/bash_docker_build.cwl
+tool: bash_docker_build
+inputs:
+  script: File(text/plain) # EDAM: edam:format_2330
+  docker_file: File(text/plain) # EDAM: edam:format_2330
+  tag: String # EDAM: edam:format_3816
+  python_script: File(text/plain) # EDAM: edam:format_2330
+stage:
+  - input: script
+    as: '{script.basename}'
+  - input: docker_file
+    as: '{docker_file.basename}'
+  - input: python_script
+    as: '{python_script.basename}'
+outputs:
+  stdout: File(text/plain) = stdout # EDAM: edam:format_2330
+stdout: stdout
+command: bash {script} {docker_file} {tag} {python_script}

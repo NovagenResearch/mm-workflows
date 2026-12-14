@@ -1,0 +1,9 @@
+# Source: mm-workflows/cwl_adapters/download_ligand_database_xlsx.cwl
+tool: download_ligand_database_xlsx
+container: jakefennick/data
+inputs:
+  database: String = "ncats_target_based_curated.xlsx"
+command: cp /{database} .
+stdout: stdout
+outputs:
+  output_excel_path: File(edam/format_3620) = glob("{database}") # EDAM: edam:format_3620
