@@ -7,7 +7,6 @@ Molecular Modeling Workflows documentation
 
    overview.md
    installguide.md
-   tutorials/tutorials.rst
    userguide.md
    advanced.md
    dev/api.rst
