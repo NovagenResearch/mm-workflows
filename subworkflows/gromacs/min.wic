@@ -8,15 +8,10 @@ steps:
   steep:
     run: steep.wic
     title: "Steepest\nDescent"
-    in:
-      coordinates: !* coordinates
-      topology: !* steep_topology
-    out: !& steep
   cg:
     run: cg.wic
     title: "Conjugate\nGradient"
     in:
-      coordinates: !* steep.crd
       topology: !* cg_topology
     out: !& cg
 outputs:

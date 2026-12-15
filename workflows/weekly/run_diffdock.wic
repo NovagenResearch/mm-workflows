@@ -8,8 +8,8 @@ steps:
     title: Download Binding Complexes
     in:
       query: '(Kd_Ki == "Kd") and (value < 0.001)'
-      max_row: !* max_row
       convert_Kd_dG: true
+      max_row: !* max_row
     out: !& download_binding_complexes
   fix_side_chain:
     run: ../../tools/fix_side_chain.wic
@@ -32,8 +32,6 @@ steps:
       is_valid: !* sanitize_ligand.valid_ligand
     when: is_valid
     in:
-      protein_path: !* protein
-      ligand_path: !* ligand
       samples_per_complex: 20
       inference_steps: 20
     out: !& diffdock

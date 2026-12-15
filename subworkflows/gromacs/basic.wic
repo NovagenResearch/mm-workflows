@@ -16,15 +16,13 @@ steps:
     run: min.wic
     title: "Minimization"
     in:
-      coordinates: !* coordinates
-      steep_topology: !* steep_topology
       cg_topology: !* cg_topology
+      steep_topology: !* steep_topology
     out: !& min
   equil:
     run: equil.wic
     title: "Equilibration"
     in:
-      coordinates: !* min.cg_crd
       nvt_topology: !* nvt_topology
       npt_topology: !* npt_topology
     out: !& equil
@@ -32,12 +30,9 @@ steps:
     run: prod.wic
     title: "Production"
     in:
-      nsteps: !* nsteps
-      dt: !* dt
-      temperature: !* temperature
-      pressure: !* pressure
-      ion_topology: !* ion_topology
       coordinates: !* equil.npt_gro
+      pressure: !* pressure
+      temperature: !* temperature
     out: !& prod
 outputs:
   cg_tpr: !* min.cg_tpr

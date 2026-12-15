@@ -9,10 +9,11 @@ steps:
     run: ../../cwl_adapters/download_binding_complexes.cwl
     title: Download binding complexes from RCSB PDB
     in:
-      query: '(Kd_Ki == "Kd") and ((value < 0.0001) or ((0.08 < value) and ( value < 0.1)) or ((8 < value) and ( value < 10)) or (1000 < value))'
-      max_row: !* max_row
+      query: '(Kd_Ki == "Kd") and ((value < 0.0001) or ((0.08 < value) and ( value < 0.1)) or ((8 < value) and ( value < 10))
+        or (1000 < value))'
       convert_Kd_dG: true
       output_txt_path: binding_data.txt
+      max_row: !* max_row
     out: !& download_binding_complexes
   require_scores:
     run: ../../subworkflows/docking/require_scores.wic
@@ -23,19 +24,14 @@ steps:
     run: ../../cwl_adapters/random_subset_rows.cwl
     title: Select random subset of rows
     in:
-      input_file: !* download_binding_complexes.output_txt_path
-      num_of_samples: !* num_of_samples
       random_seed: 42
-    out: !& random_subset_rows
+      num_of_samples: !* num_of_samples
   box_pdbs:
     box: !* download_binding_complexes.output_pdb_paths
     out: !& boxed_pdbs
   subset_pdbs_any:
     run: ../../cwl_adapters/array_indices.cwl
     title: Curate subset of receptor PDBs
-    in:
-      input_indices: !* random_subset_rows.output_indices
-      input_array: !* boxed_pdbs
     out: !& subset_pdbs_any
   subset_pdbs:
     unbox:
@@ -48,9 +44,6 @@ steps:
   subset_sdfs_any:
     run: ../../cwl_adapters/array_indices.cwl
     title: Curate subset of ligand SDFs
-    in:
-      input_indices: !* random_subset_rows.output_indices
-      input_array: !* boxed_sdfs
     out: !& subset_sdfs_any
   subset_sdfs:
     unbox:
@@ -63,9 +56,6 @@ steps:
   subset_dgs_any:
     run: ../../cwl_adapters/array_indices.cwl
     title: Curate subset of experimental dGs
-    in:
-      input_indices: !* random_subset_rows.output_indices
-      input_array: !* boxed_dgs
     out: !& subset_dgs_any
   subset_dgs:
     unbox:
@@ -113,20 +103,19 @@ steps:
     run: ../../tools/scatter_plot.wic
     title: "Plot Experimental\nvs Predicted Binding"
     in:
-      xs: !* subset_dgs
       ys: !* onionnet_sfct.output_docking_score
+      xs: !* subset_dgs
       ys2: !* onionnet_sfct.output_poses_rescore
     out: !& scatter_plot
   check_linear_fit:
     run: ../../tools/check_linear_fit.wic
     title: Check linear correlation
     in:
-      xs: !* subset_dgs
       ys: !* onionnet_sfct.output_docking_score
       tol_quad: 0.18
       slope_min: -10.0
       slope_max: 10.0
-    out: !& check_linear_fit
+      xs: !* subset_dgs
 outputs:
   docked_vina_pdb: !* smina_docking.output_dock_file
   sfct_txt: !* onionnet_sfct.output_score_path

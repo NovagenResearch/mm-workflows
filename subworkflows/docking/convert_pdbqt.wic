@@ -9,24 +9,19 @@ steps:
     title: Assign Partial Charges
     in:
       input_path: !* input_sdf_path
-    out: !& ligand_mol2
   ligand_pdbqt:
     run: ../../tools/convert_pdbqt.wic
     title: "Convert to\npdbqt format"
-    in:
-      input_path: !* ligand_mol2.output_mol2_path
     out: !& ligand_pdbqt
   receptor_mol2:
     run: ../../tools/convert_mol2.wic
     title: Assign Partial Charges
     in:
       input_path: !* input_pdb_path
-    out: !& receptor_mol2
   receptor_pdbqt:
     run: ../../tools/convert_pdbqt.wic
     title: "Convert to\npdbqt format"
     in:
-      input_path: !* receptor_mol2.output_mol2_path
       arg1: -xr
     out: !& receptor_pdbqt
 outputs:

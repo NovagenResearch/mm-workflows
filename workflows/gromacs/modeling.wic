@@ -11,32 +11,25 @@ steps:
     run: ../../tools/pdb_fixer.wic
     title: "Fix Protein Structure"
     in:
-      input_pdb_path: !* download.protein_pdb
       output_pdb_path: protein_pdbfixer.pdb
       add_atoms: heavy
       add_residues: true
       replace_nonstandard: true
       keep_heterogens: none
-    out: !& fix_structure
+      input_pdb_path: !* download.protein_pdb
   fix_amides:
     run: ../../tools/fix_amides.wic
     title: "Fix Amides"
-    in:
-      input_pdb_path: !* fix_structure.output_pdb_path
-    out: !& fix_amides
   add_hydrogens:
     run: ../../tools/str_check_add_hydrogens.wic
     title: "Add Hydrogens"
     in:
-      input_structure_path: !* fix_amides.output_pdb_path
       output_structure_path: protein_hydrogens.pdb
       config: '{"charges": false, "keep_canonical_resnames": false, "mode": "auto", "ph": 7.4}'
-    out: !& add_hydrogens
   topology:
     run: ../../tools/pdb2gmx.wic
     title: "Generate\nInitial\nTopology"
     in:
-      input_pdb_path: !* add_hydrogens.output_structure_path
       config: '{"force_field": "amber99sb-ildn", "ignh": true, "merge": false, "water_type": "spce"}'
     out: !& topology
 outputs:

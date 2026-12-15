@@ -8,15 +8,10 @@ steps:
   nvt:
     run: nvt.wic
     title: "Constant\nVolume"
-    in:
-      coordinates: !* coordinates
-      topology: !* nvt_topology
-    out: !& nvt
   npt:
     run: npt.wic
     title: "Constant\nPressure"
     in:
-      coordinates: !* nvt.crd
       topology: !* npt_topology
     out: !& npt
 outputs:

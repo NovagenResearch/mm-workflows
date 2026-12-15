@@ -14,36 +14,19 @@ steps:
   setup:
     run: setup.wic
     title: System Setup
-    in:
-      crd_path: !* crd_path
-      top_zip_path: !* top_zip_path
-    out: !& setup
   basic:
     run: basic.wic
     title: Molecular Dynamics
     in:
-      nsteps: !* nsteps
-      dt: !* dt
       temperature: !* temperature
       pressure: !* pressure
-      ion_topology: !* setup.genion_zip
-      coordinates: !* setup.genion_gro
-      steep_topology: !* setup.genion_zip
-      cg_topology: !* setup.genion_zip
-      nvt_topology: !* setup.genion_zip
-      npt_topology: !* setup.genion_zip
     out: !& basic
   analysis:
     run: analysis_complex.wic
     title: Stability Analysis
     in:
-      min_tpr: !* basic.cg_tpr
-      prod_tpr: !* basic.prod_tpr
-      prod_trr: !* basic.prod_trr
-      npt_gro: !* basic.npt_gro
-      prod_gro: !* basic.prod_gro
-      index_config: !* index_config
       image_config: !* image_config
+      index_config: !* index_config
     out: !& analysis
 outputs:
   prod_gro: !* basic.prod_gro

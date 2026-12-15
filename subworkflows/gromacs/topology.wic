@@ -6,7 +6,6 @@ steps:
   editconf:
     run: ../../tools/editconf.wic
     in:
-      input_crd_path: !* complex_vac_pdb
       config: '{"box_type": "cubic", "distance_to_molecule": 100.0}'
     out: !& editconf
 outputs:

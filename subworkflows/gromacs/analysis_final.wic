@@ -9,9 +9,8 @@ steps:
     run: analysis_final_steps.wic
     title: "Final Analysis"
     in:
-      min_tpr: !* min_tpr
-      prod_gro: !* prod_gro
       prod_tpr: !* prod_tpr
+      prod_gro: !* prod_gro
     out: !& analysis_final_steps
 outputs:
   prod_pdb: !* analysis_final_steps.prod_pdb

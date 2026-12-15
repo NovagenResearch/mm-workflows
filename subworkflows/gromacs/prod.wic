@@ -15,8 +15,6 @@ steps:
       config: '{"mdp": {"comm-grps": "system", "comm-mode": "Linear", "compressibility": 4.5e-05, "constraints": "h-bonds",
         "coulombtype": "PME", "integrator": "md", "nstenergy": 1000, "nstxout": 1000, "pcoupl": "Parrinello-Rahman", "rcoulomb":
         1.0, "rvdw": 1.0, "tau-p": 1, "tau-t": 2, "tc-grps": "system"}}'
-      nsteps: !* nsteps
-      dt: !* dt
       temperature: !* temperature
       pressure: !* pressure
     out: !& config_tag_mdp
@@ -24,15 +22,12 @@ steps:
     run: ../../tools/grompp.wic
     title: "Update\nTopology"
     in:
-      input_crd_path: !* coordinates
-      input_top_zip_path: !* ion_topology
       config: !* config_tag_mdp.output_config_string
     out: !& grompp
   mdrun:
     run: ../../tools/mdrun.wic
     title: "Molecular\nDynamics"
     in:
-      input_tpr_path: !* grompp.output_tpr_path
       output_trr_path: prod.trr
     out: !& mdrun
 outputs:

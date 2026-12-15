@@ -12,22 +12,18 @@ steps:
   wget_xlsx:
     run: ../../tools/wget_xlsx.wic
     title: Download Excel File
-    in:
-      url: !* path
-    out: !& wget_xlsx
   generate_conformers:
     run: ../../cwl_adapters/generate_conformers.cwl
     title: "Query Spreadsheet\nGenerate Conformers"
     in:
-      input_excel_path: !* wget_xlsx.output_xlsx_path
-      query: !* query
       output_txt_path: !* output_txt_path
       output_sdf_path: ligand_conformers.sdf
       min_row:
-      max_row: !* max_row
       smiles_column: !* smiles_column
-      binding_data_column: !* binding_data_column
       convert_Kd_dG: !* convert_Kd_dG
+      max_row: !* max_row
+      query: !* query
+      binding_data_column: !* binding_data_column
     out: !& generate_conformers
 outputs:
   output_txt_path: !* generate_conformers.output_txt_path # EDAM: edam:format_2330

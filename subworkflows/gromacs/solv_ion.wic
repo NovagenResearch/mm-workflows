@@ -8,30 +8,22 @@ steps:
     run: ../../tools/editconf.wic
     title: "Initialize\nPeriodic Box"
     in:
-      input_crd_path: !* coordinates
       config: '{"box_type": "cubic", "distance_to_molecule": 1.0}'
     out: !& editconf
   solvate:
     run: ../../tools/solvate.wic
     title: "Add Water\nSolvent"
-    in:
-      input_solute_crd_path: !* editconf.output_crd_path
-      input_top_zip_path: !* complex_vac_zip
     out: !& solvate
   grompp:
     run: ../../tools/grompp.wic
     title: "Update\nTopology"
     in:
-      input_crd_path: !* solvate.output_crd_path
-      input_top_zip_path: !* solvate.output_top_zip_path
       config: '{"maxwarn": 1, "mdp": {"integrator": "steep"}}'
     out: !& grompp
   genion:
     run: ../../tools/genion.wic
     title: "Neutralize &\nAdd Ions"
     in:
-      input_tpr_path: !* grompp.output_tpr_path
-      input_top_zip_path: !* solvate.output_top_zip_path
       config: '{"neutral": true}'
     out: !& genion
 outputs:

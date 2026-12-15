@@ -6,14 +6,9 @@ steps:
   convert_mol2:
     run: ../../tools/convert_mol2.wic
     title: Assign Partial Charges
-    in:
-      input_path: !* input_path
-    out: !& convert_mol2
   convert_pdbqt:
     run: ../../tools/convert_pdbqt.wic
     title: "Convert to\npdbqt format"
-    in:
-      input_path: !* convert_mol2.output_mol2_path
     out: !& convert_pdbqt
 outputs:
   pdb: !* convert_pdbqt.output_pdb_path

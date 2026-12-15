@@ -1,7 +1,8 @@
 workflow: analysis_realtime
 title: "Real-time Analysis"
 inputs:
-  prod_trr: File(chem/pdb | edam/format_2033 | edam/format_2333 | edam/format_3875 | edam/format_3876 | edam/format_3910)
+  prod_trr: File(chem/pdb | edam/format_2033 | edam/format_2333 | edam/format_3875 | edam/format_3876 | 
+    edam/format_3910)
   min_tpr: File(chem/pdb | edam/format_2033 | edam/format_2333)
   prod_edr: File(text/plain)
   mainchain_reference: File(chem/pdb | edam/format_2033 | edam/format_2333)
@@ -10,11 +11,8 @@ steps:
   analysis_realtime_protein:
     run: analysis_realtime_protein.wic
     in:
-      prod_trr: !* prod_trr
-      min_tpr: !* min_tpr
-      prod_edr: !* prod_edr
-      mainchain_reference: !* mainchain_reference
       sidechain_reference: !* sidechain_reference
+      mainchain_reference: !* mainchain_reference
     out: !& analysis_realtime_protein
 outputs:
   rmsd_equil_mainchain_xvg: !* analysis_realtime_protein.rmsd_equil_mainchain_xvg
