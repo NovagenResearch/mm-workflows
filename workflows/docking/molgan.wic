@@ -11,32 +11,25 @@ steps:
   preprocess:
     run: ../../tools/preprocess_molgan_database.wic
     title: "Preprocess The GDB9 Database"
-    in:
-      input_sdf_path: !* download.output_sdf_path
-    out: !& preprocess
   train:
     run: ../../tools/train_molgan_model.wic
     title: "Train The model"
     in:
-      input_data_path: !* preprocess.output_data_path
-      input_NP_Score_path: !* download.output_NP_Score_path
-      input_SA_Score_path: !* download.output_SA_Score_path
       output_log_path: training_log
       output_model_dir: models
       validation_metrics: validity,sas
       num_epochs: 2
       save_frequency: 1
+      input_SA_Score_path: !* download.output_SA_Score_path
     out: !& train
   generate:
     run: ../../tools/run_trained_molgan_model.wic
     title: "Generate Molecules With the Trained model"
     in:
-      input_data_path: !* preprocess.output_data_path
-      input_NP_Score_path: !* download.output_NP_Score_path
-      input_SA_Score_path: !* download.output_SA_Score_path
       input_model_dir: !* train.output_model_dir
       output_log_path: test_log
       output_sdf_path: generated_mols.sdf
+      input_SA_Score_path: !* download.output_SA_Score_path
     out: !& generate
 outputs:
   training_log: !* train.output_log_path

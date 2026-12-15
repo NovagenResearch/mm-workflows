@@ -7,25 +7,18 @@ steps:
     run: ../../cwl_adapters/python3_mol2_to_pdbqt.cwl
     in:
       script: /mol2_to_pdbqt.py
-      input_mol2_path: !* conformer_mol2
-    out: !& mol2_to_pdbqt
   remove_trailing_period:
     run: ../../tools/bash_pdb.wic
     in:
       script: /pdbqt_remove_trailing_period.sh
-      input_pdb_path: !* mol2_to_pdbqt.output_pdb_path
-    out: !& remove_trailing_period
   remove_keywords:
     run: ../../tools/bash_pdb.wic
     in:
       script: /pdbqt_remove_keywords.sh
-      input_pdb_path: !* remove_trailing_period.output_pdb_path
-    out: !& remove_keywords
   remove_flex:
     run: ../../tools/bash_pdb.wic
     in:
       script: /pdbqt_remove_flex.sh
-      input_pdb_path: !* remove_keywords.output_pdb_path
     out: !& remove_flex
 outputs:
   ligand_rigid_pdbqt: !* remove_flex.output_pdb_path

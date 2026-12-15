@@ -6,7 +6,6 @@ steps:
   modeling:
     run: modeling.wic
     title: "Molecular\nModeling"
-    out: !& modeling
   stability:
     run: ../../subworkflows/gromacs/stability.wic
     title: "Molecular Dynamics Stability Analysis"
@@ -15,8 +14,6 @@ steps:
       dt: 0.002
       temperature: 298.0
       pressure: 1.0
-      crd_path: !* modeling.complex_vac_pdb
-      top_zip_path: !* modeling.complex_vac_zip
     out: !& stability
 outputs:
   prod_tpr: !* stability.prod_tpr

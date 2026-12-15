@@ -10,8 +10,8 @@ steps:
     title: Download Binding Complexes
     in:
       query: (Kd_Ki == "Kd") and (value < 0.001)
-      max_row: !* max_row
       convert_Kd_dG: true
+      max_row: !* max_row
     out: !& download_binding_complexes
   config_tag_pdb:
     run: ../../tools/config_tag_pdb.wic
@@ -72,20 +72,18 @@ steps:
       input_pdbqt_singleton_path: !* extract_protein.output_pdb_path
       input_pdbqt_array_path: !* autodock_vina_rescore.output_ligand_pdbqt_path
     title: Duplicate Receptor PDB
-    out: !& duplicate
   autodock_vina_filter:
     run: ../../cwl_adapters/autodock_vina_filter.cwl
     title: "Apply Docking\nScore Cutoff"
     in:
       input_log_path:
-      input_log_paths: !* autodock_vina_rescore.output_log_path
       docking_score_cutoff: -1.0
-      max_num_poses_per_ligand: !* max_num_poses_per_ligand
-      max_num_poses_total: !* max_num_poses_total
-      input_txt_path: !* download_binding_complexes.output_txt_path
       rescore: true
+      max_num_poses_total: !* max_num_poses_total
       input_ligand_pdbqt_path: !* autodock_vina_rescore.output_ligand_pdbqt_path
-      input_receptor_pdbqt_path: !* duplicate.output_pdbqt_path
+      input_txt_path: !* download_binding_complexes.output_txt_path
+      max_num_poses_per_ligand: !* max_num_poses_per_ligand
+      input_log_paths: !* autodock_vina_rescore.output_log_path
     out: !& autodock_vina_filter
   setup_pdb:
     run: ../../subworkflows/docking/setup_pdb.wic
@@ -130,14 +128,12 @@ steps:
     run: ../../subworkflows/docking/require_scores.wic
     in:
       item: !* autodock_vina_filter.experimental_dGs
-    out: !& require_scores
   scatter_plot:
     run: ../../tools/scatter_plot.wic
     title: "Plot Experimental\nvs Predicted Binding"
     in:
-      xs: !* require_scores.value
-      ys: !* autodock_vina_filter.docking_scores
       ys2: !* autodock_vina_rescore_2.docking_score
+      ys: !* autodock_vina_filter.docking_scores
     out: !& scatter_plot
 outputs:
   docking_scores: !* autodock_vina_filter.docking_scores

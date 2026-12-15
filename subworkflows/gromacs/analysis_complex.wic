@@ -3,7 +3,8 @@ title: Stability Analysis
 inputs:
   min_tpr: File(chem/pdb | edam/format_2033 | edam/format_2333)
   prod_tpr: File(chem/pdb | edam/format_2033 | edam/format_2333)
-  prod_trr: File(chem/pdb | edam/format_2033 | edam/format_2333 | edam/format_3875 | edam/format_3876 | edam/format_3910)
+  prod_trr: File(chem/pdb | edam/format_2033 | edam/format_2333 | edam/format_3875 | edam/format_3876 | 
+    edam/format_3910)
   npt_gro: File(edam/format_2033)
   prod_gro: File(chem/pdb | edam/format_2033 | edam/format_2333)
   index_config: 'String = "{\"selection\": \"(group Protein) or (resname MOL)\"}"'
@@ -14,20 +15,17 @@ steps:
     run: analysis_realtime_complex.wic
     title: Real-time Analysis
     in:
-      min_tpr: !* min_tpr
-      prod_tpr: !* prod_tpr
       prod_trr: !* prod_trr
-      npt_gro: !* npt_gro
+      prod_tpr: !* prod_tpr
     out: !& analysis_realtime
   analysis_final:
     run: analysis_final_steps.wic
     title: Final Analysis
     in:
-      min_tpr: !* min_tpr
-      prod_gro: !* prod_gro
       prod_tpr: !* prod_tpr
-      index_config: !* index_config
       image_config: !* image_config
+      index_config: !* index_config
+      prod_gro: !* prod_gro
     out: !& analysis_final
 outputs:
   rmsd_equil_ligand_fit_xvg: !* analysis_realtime.rmsd_equil_ligand_fit_xvg

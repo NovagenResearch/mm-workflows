@@ -11,26 +11,19 @@ steps:
   pymol_align_protein_ca:
     run: ../../cwl_adapters/pymol_align_protein_ca.cwl
     in:
-      input_1_path: !* receptor_xyz
       input_2_path: !* pose_ligand_pdb
-      input_3_path: !* npt_gro
-      input_4_path: !* prod_trr
-    out: !& pymol_align
   gmx_rms_nofit:
     run: ../../tools/gmx_rms_nofit.wic
     in:
-      input_structure_path: !* npt_gro
-      input_traj_path: !* pymol_align.output_file_path
-      input_index_path: !* mol_ndx
       output_xvg_path: rmsd_equil_ligand_notime.txt
-    out: !& rms_nofit
+      input_index_path: !* mol_ndx
+      input_structure_path: !* npt_gro
   bash_xvg:
     run: ../../cwl_adapters/bash_xvg.cwl
     in:
       script: /replace_first_column.sh
-      input_xvg1_path: !* rms_nofit.output_xvg_path
-      input_xvg2_path: !* rmsd_equil_mainchain_xvg
       output_xvg_path: rmsd_equil_ligand_no_fit.xvg
+      input_xvg2_path: !* rmsd_equil_mainchain_xvg
     out: !& bash_xvg
 outputs:
   rmsd_equil_ligand_no_fit_xvg: !* bash_xvg.output_xvg_path

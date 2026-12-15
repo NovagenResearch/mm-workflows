@@ -6,9 +6,6 @@ inputs:
 steps:
   npt_gromacs:
     run: npt_gromacs.wic
-    in:
-      coordinates: !* coordinates
-      topology: !* topology
     out: !& npt_gromacs
 outputs:
   npt_gro: !* npt_gromacs.npt_gro

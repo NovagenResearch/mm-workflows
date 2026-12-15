@@ -1,6 +1,7 @@
 workflow: analysis_realtime_protein
 inputs:
-  prod_trr: File(chem/pdb | edam/format_2033 | edam/format_2333 | edam/format_3875 | edam/format_3876 | edam/format_3910)
+  prod_trr: File(chem/pdb | edam/format_2033 | edam/format_2333 | edam/format_3875 | edam/format_3876 | 
+    edam/format_3910)
   min_tpr: File(chem/pdb | edam/format_2033 | edam/format_2333)
   prod_edr: File(text/plain)
   mainchain_reference: File(chem/pdb | edam/format_2033 | edam/format_2333)
@@ -10,35 +11,27 @@ steps:
     run: ../../tools/gmx_rms.wic
     title: "Mainchain RMSD\nw.r.t. Equil Coords"
     in:
-      input_structure_path: !* mainchain_reference
-      input_traj_path: !* prod_trr
       output_xvg_path: rmsd_equil_mainchain.xvg
       config: '{"selection": "MainChain"}'
+      input_structure_path: !* mainchain_reference
     out: !& mainchain_rmsd
   sidechain_rmsd:
     run: ../../tools/gmx_rms.wic
     title: "Sidechain RMSD\nw.r.t. Equil Coords"
     in:
-      input_structure_path: !* sidechain_reference
-      input_traj_path: !* prod_trr
       output_xvg_path: rmsd_equil_sidechain.xvg
       config: '{"selection": "SideChain"}'
-    out: !& sidechain_rmsd
+      input_structure_path: !* sidechain_reference
   xray_rmsd:
     run: ../../tools/gmx_rms.wic
     title: "Mainchain RMSD\nw.r.t. X-ray Coords"
     in:
-      input_structure_path: !* min_tpr
-      input_traj_path: !* prod_trr
       output_xvg_path: rmsd_xray_mainchain.xvg
       config: '{"selection": "MainChain"}'
-    out: !& xray_rmsd
   gyration:
     run: ../../tools/gmx_rgyr.wic
     title: "Radius of\nGyration"
     in:
-      input_structure_path: !* min_tpr
-      input_traj_path: !* prod_trr
       output_xvg_path: radius_gyration.xvg
       config: '{"selection": "MainChain"}'
     out: !& gyration
@@ -46,7 +39,6 @@ steps:
     run: ../../tools/gmx_energy.wic
     title: "Analyze & Plot\nEnergy\nTimeseries"
     in:
-      input_energy_path: !* prod_edr
       output_xvg_path: energy_total.xvg
       config: '{"terms": ["Total-Energy"]}'
     out: !& energy

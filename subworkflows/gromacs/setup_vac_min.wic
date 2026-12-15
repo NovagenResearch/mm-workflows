@@ -9,23 +9,15 @@ steps:
   topology:
     run: topology.wic
     title: Topology
-    in:
-      complex_vac_pdb: !* coordinates
-    out: !& topology
   min:
     run: min.wic
     title: Minimization
     in:
-      coordinates: !* topology.crd
-      steep_topology: !* steep_topology
       cg_topology: !* cg_topology
-    out: !& min
+      steep_topology: !* steep_topology
   solv_ion:
     run: solv_ion.wic
     title: Solvation & Ionization
-    in:
-      complex_vac_zip: !* complex_topology
-      coordinates: !* min.cg_crd
     out: !& solv_ion
 outputs:
   solv_ion_crd: !* solv_ion.crd

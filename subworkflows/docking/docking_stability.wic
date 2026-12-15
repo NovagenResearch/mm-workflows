@@ -11,12 +11,7 @@ steps:
     run: docking.wic
     title: Cheminformatics + Docking + Initial Topology Setup
     in:
-      sdf_path: !* sdf_path
-      pdb_pdbqt: !* pdb_pdbqt
       box_pdb: !* box_pdb
-      receptor_zip: !* receptor_zip
-      receptor_xyz: !* receptor_xyz
-    out: !& docking
   stability:
     run: ../gromacs/stability_complex.wic
     title: Molecular Dynamics Stability Analysis
@@ -25,8 +20,6 @@ steps:
       dt: 0.002
       temperature: 298.0
       pressure: 1.0
-      crd_path: !* docking.structure
-      top_zip_path: !* docking.append_ligand_top_zip
       index_config: '{"selection": "group Protein"}'
       image_config: '{"center_selection": "Protein", "fit_selection": "Protein", "output_selection": "Protein"}'
     out: !& stability

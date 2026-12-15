@@ -8,8 +8,6 @@ steps:
     run: ../../tools/nmr4md.wic
     in:
       script: ../../examples/scripts/nmr4md.py
-      input_tpr_path: !* tutorial.prod_tpr
-      input_trr_path: !* tutorial.prod_trr
     out: !& nmr4md
 outputs:
   rmsd_equil_mainchain_xvg: !* tutorial.rmsd_equil_mainchain_xvg

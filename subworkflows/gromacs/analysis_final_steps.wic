@@ -11,24 +11,22 @@ steps:
     run: ../../tools/gmxselect.wic
     title: Select Atom Indices
     in:
-      input_structure_path: !* min_tpr
       config: !* index_config
     out: !& gmxselect
   gmx_image:
     run: ../../tools/gmx_image.wic
     title: "Wrap Periodic\nFinal Coordinates"
     in:
-      input_crd_path: !* prod_gro
       input_top_path: !* prod_tpr
-      input_index_path: !* gmxselect.output_ndx_path
       config: !* image_config
-    out: !& gmx_image
+      input_index_path: !* gmxselect.output_ndx_path
+      input_crd_path: !* prod_gro
   gmx_trjconv_str:
     run: ../../tools/gmx_trjconv_str.wic
     title: "Extract Protein\nFinal Coordinates"
     in:
-      input_crd_path: !* prod_gro
       input_top_path: !* prod_tpr
+      input_crd_path: !* prod_gro
     out: !& gmx_trjconv_str
 outputs:
   prod_pdb: !* gmx_trjconv_str.output_str_path

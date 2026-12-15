@@ -10,12 +10,10 @@ steps:
     title: "Molecular\nModeling"
     in:
       pdb_id: 1uao
-    out: !& download_pdb
   setup_pdb:
     run: ../../subworkflows/docking/setup_pdb.wic
     title: Setup PDB
     in:
-      input_pdb_path: !* download_pdb.protein_pdb
       pdb_path: pdb.pdbqt
       box_path: box.pdb
       box_buffer: 20.0
@@ -28,7 +26,6 @@ steps:
     in:
       path: https://smacc.mml.unc.edu/ncats_target_based_curated.xlsx
       query: "`Standard Type` == 'Kd' and `duplicate-type-classifier` == 'unique'"
-      max_row: !* max_row
       smiles_column: SMILES
       binding_data_column: Standard Value
       convert_Kd_dG: true
@@ -41,7 +38,6 @@ steps:
     title: "Perform Ligand\nModeling & Docking"
     in:
       pdb_pdbqt: !* setup_pdb.pdb_path
-      box_pdb: !* setup_pdb.box_path
     out: !& ligand_modeling_docking
   duplicate:
     run: ../../subworkflows/docking/duplicate.wic
@@ -50,7 +46,6 @@ steps:
     title: Duplicate Receptor PDBQT
     in:
       input_pdbqt_singleton_path: !* setup_pdb.pdb_path
-    out: !& duplicate
   require_logs:
     run: ../../subworkflows/docking/require_log.wic
     each:
@@ -61,23 +56,19 @@ steps:
     title: "Apply Docking\nScore Cutoff"
     in:
       input_log_path:
-      input_log_paths: !* require_logs.value
       docking_score_cutoff: -1.0
-      max_num_poses_per_ligand: !* max_num_poses_per_ligand
-      max_num_poses_total: !* max_num_poses_total
-      input_txt_path: !* download_smiles_ligand_db.output_txt_path
       rescore:
+      max_num_poses_per_ligand: !* max_num_poses_per_ligand
+      input_log_paths: !* require_logs.value
       input_ligand_pdbqt_path: !* ligand_modeling_docking.split_pdbqt_pdb
-      input_receptor_pdbqt_path: !* duplicate.output_pdbqt_path
+      input_txt_path: !* download_smiles_ligand_db.output_txt_path
+      max_num_poses_total: !* max_num_poses_total
     out: !& autodock_vina_filter
   gen_topol_params:
     run: ../../subworkflows/docking/gen_topol_params.wic
     each:
       input_ligand_pdbqt_path: !* autodock_vina_filter.output_ligand_pdbqt_path
     title: "Generate Ligand\nTopology & Parameters"
-    in:
-      input_receptor_xyz_path: !* setup_pdb.receptor_xyz
-      input_top_zip_path: !* setup_pdb.receptor_zip
     out: !& gen_topol_params
   stability:
     run: ../../subworkflows/gromacs/stability_complex.wic
@@ -102,14 +93,12 @@ steps:
     run: ../../subworkflows/docking/require_scores.wic
     in:
       item: !* autodock_vina_filter.experimental_dGs
-    out: !& require_scores
   scatter_plot:
     run: ../../tools/scatter_plot.wic
     title: "Plot Experimental\nvs Predicted Binding"
     in:
-      xs: !* require_scores.value
-      ys: !* autodock_vina_filter.docking_scores
       ys2: !* autodock_vina_rescore.docking_score
+      ys: !* autodock_vina_filter.docking_scores
     out: !& scatter_plot
 outputs:
   docking_scores: !* autodock_vina_filter.docking_scores

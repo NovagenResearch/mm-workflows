@@ -13,60 +13,41 @@ steps:
     title: "Find Alchemical\nLambda Windows"
     in:
       phase: trailblaze
-      yaml: !* yaml
-      input_dir_path: !* input_dir_path
-      input_complex_top_zip_path: !* complex_top_zip
-      input_complex_crd_path: !* complex_crd
-      input_ligand_top_zip_path: !* ligand_top_zip
       input_ligand_crd_path: !* ligand_crd
-    out: !& trailblaze
+      input_ligand_top_zip_path: !* ligand_top_zip
   equilibration:
     run: ../../cwl_adapters/yank/yank_equil_prod.cwl
     title: Equilibration
     in:
       phase: equilibration
-      yaml: !* yaml
-      input_dir_path: !* trailblaze.output_dir_path
-      input_complex_top_zip_path: !* complex_top_zip
-      input_complex_crd_path: !* complex_crd
       input_ligand_top_zip_path: !* ligand_top_zip
       input_ligand_crd_path: !* ligand_crd
-    out: !& equilibration
+      yaml: !* yaml
   production:
     run: ../../cwl_adapters/yank/yank_equil_prod.cwl
     title: Production
     in:
       phase: production
-      yaml: !* yaml
-      input_dir_path: !* equilibration.output_dir_path
-      input_complex_top_zip_path: !* complex_top_zip
-      input_complex_crd_path: !* complex_crd
-      input_ligand_top_zip_path: !* ligand_top_zip
       input_ligand_crd_path: !* ligand_crd
-    out: !& production
+      input_ligand_top_zip_path: !* ligand_top_zip
+      yaml: !* yaml
   analyze:
     run: ../../cwl_adapters/yank/yank_analyze.cwl
     title: "Analyze Binding\nFree Energy only"
     in:
       phase: analyze
-      yaml: !* yaml
-      input_dir_path: !* production.output_dir_path
-      input_complex_top_zip_path: !* complex_top_zip
-      input_complex_crd_path: !* complex_crd
       input_ligand_top_zip_path: !* ligand_top_zip
       input_ligand_crd_path: !* ligand_crd
+      yaml: !* yaml
     out: !& analyze
   report:
     run: ../../cwl_adapters/yank/yank_analyze_report.cwl
     title: "Generate Analysis\nReport Notebook"
     in:
       phase: report
-      yaml: !* yaml
-      input_dir_path: !* analyze.output_dir_path
-      input_complex_top_zip_path: !* complex_top_zip
-      input_complex_crd_path: !* complex_crd
-      input_ligand_top_zip_path: !* ligand_top_zip
       input_ligand_crd_path: !* ligand_crd
+      input_ligand_top_zip_path: !* ligand_top_zip
+      yaml: !* yaml
     out: !& report
 outputs:
   report_path: !* report.output_report_path
