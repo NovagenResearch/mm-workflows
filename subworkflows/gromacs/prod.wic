@@ -23,12 +23,14 @@ steps:
     title: "Update\nTopology"
     in:
       config: !* config_tag_mdp.output_config_string
+      output_tpr_path: prod.tpr
     out: !& grompp
   mdrun:
     run: ../../tools/mdrun.wic
     title: "Molecular\nDynamics"
     in:
       output_trr_path: prod.trr
+      output_edr_path: prod.edr
     out: !& mdrun
 outputs:
   prod_tpr: !* grompp.output_tpr_path

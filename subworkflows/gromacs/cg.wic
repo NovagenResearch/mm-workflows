@@ -10,6 +10,7 @@ steps:
     in:
       config: '{"mdp": {"define": "-DFLEXIBLE", "emstep": 0.01, "emtol": 10, "integrator": "cg", "nstenergy": 1, "nsteps":
         1000, "nstxout": 100, "rcoulomb": 1.4, "rvdw": 1.4}}'
+      output_tpr_path: min.tpr
     out: !& grompp
   mdrun:
     run: ../../tools/mdrun.wic
